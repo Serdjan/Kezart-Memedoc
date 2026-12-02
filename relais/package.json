@@ -1,0 +1,22 @@
+{
+  "name": "memedoc-relais",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "description": "Relais aveugle de Mémédoc : rappels Web Push anonymes et mise en relation WebRTC. Ne reçoit aucune donnée de santé.",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "vapid": "node --input-type=module -e \"import { generateVAPIDKeys } from 'web-push'; const k = generateVAPIDKeys(); console.log('VAPID_PUBLIC_KEY=' + k.publicKey + '\\nVAPID_PRIVATE_KEY=' + k.privateKey)\"",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "14.1.0",
+    "web-push": "4.0.0",
+    "ws": "8.23.1"
+  },
+  "packageManager": "pnpm@12.23.0"
+}

@@ -1,0 +1,442 @@
+[
+  {
+    "paquet": "@base-ui/react",
+    "nom": "@base-ui/react",
+    "version": "1.9.0",
+    "licence": "MIT",
+    "auteur": "MUI Team",
+    "lien": "https://base-ui.com",
+    "role": "",
+    "groupe": "app"
+  },
+  {
+    "paquet": "@date-fns/tz",
+    "nom": "@date-fns/tz",
+    "version": "1.5.0",
+    "licence": "MIT",
+    "auteur": "Sasha Koss",
+    "lien": "https://github.com/date-fns/date-fns#readme",
+    "role": "",
+    "groupe": "app"
+  },
+  {
+    "paquet": "@fontsource/atkinson-hyperlegible",
+    "nom": "@fontsource/atkinson-hyperlegible",
+    "version": "5.3.0",
+    "licence": "OFL-1.1",
+    "auteur": "Braille Institute",
+    "lien": "https://fontsource.org/fonts/atkinson-hyperlegible",
+    "role": "La police du texte, dessinée pour se lire facilement, même avec une vue basse.",
+    "groupe": "app"
+  },
+  {
+    "paquet": "@fontsource/fredoka",
+    "nom": "@fontsource/fredoka",
+    "version": "5.3.0",
+    "licence": "OFL-1.1",
+    "auteur": "Google Inc.",
+    "lien": "https://fontsource.org/fonts/fredoka",
+    "role": "",
+    "groupe": "app"
+  },
+  {
+    "paquet": "@fontsource/jost",
+    "nom": "@fontsource/jost",
+    "version": "5.3.0",
+    "licence": "OFL-1.1",
+    "auteur": "Google Inc.",
+    "lien": "https://fontsource.org/fonts/jost",
+    "role": "",
+    "groupe": "app"
+  },
+  {
+    "paquet": "@serwist/next",
+    "nom": "@serwist/next",
+    "version": "9.6.0",
+    "licence": "MIT",
+    "auteur": "Serwist",
+    "lien": "https://serwist.pages.dev",
+    "role": "Le fonctionnement hors ligne et l’installation de l’app.",
+    "groupe": "app"
+  },
+  {
+    "paquet": "@simplewebauthn/browser",
+    "nom": "@simplewebauthn/browser",
+    "version": "14.0.0",
+    "licence": "MIT",
+    "auteur": "Matthew Miller",
+    "lien": "https://github.com/MasterKale/SimpleWebAuthn/tree/master/packages/browser#readme",
+    "role": "",
+    "groupe": "app"
+  },
+  {
+    "paquet": "@tesseract.js-data/fra",
+    "nom": "@tesseract.js-data/fra",
+    "version": "1.0.0",
+    "licence": "MIT",
+    "auteur": "Balearica",
+    "lien": "https://github.com/naptha/tessdata",
+    "role": "",
+    "groupe": "app"
+  },
+  {
+    "paquet": "chart.js",
+    "nom": "chart.js",
+    "version": "4.6.2",
+    "licence": "MIT",
+    "auteur": "",
+    "lien": "https://www.chartjs.org",
+    "role": "",
+    "groupe": "app"
+  },
+  {
+    "paquet": "date-fns",
+    "nom": "date-fns",
+    "version": "4.4.0",
+    "licence": "MIT",
+    "auteur": "",
+    "lien": "https://github.com/date-fns/date-fns",
+    "role": "",
+    "groupe": "app"
+  },
+  {
+    "paquet": "dexie",
+    "nom": "dexie",
+    "version": "4.4.7",
+    "licence": "Apache-2.0",
+    "auteur": "David Fahlander",
+    "lien": "https://dexie.org",
+    "role": "Le stockage des données sur le téléphone (IndexedDB).",
+    "groupe": "app"
+  },
+  {
+    "paquet": "dexie-react-hooks",
+    "nom": "dexie-react-hooks",
+    "version": "4.4.0",
+    "licence": "Apache-2.0",
+    "auteur": "David Fahlander",
+    "lien": "https://dexie.org",
+    "role": "L’affichage des données du téléphone dès qu’elles changent.",
+    "groupe": "app"
+  },
+  {
+    "paquet": "jspdf",
+    "nom": "jspdf",
+    "version": "4.2.1",
+    "licence": "MIT",
+    "auteur": "",
+    "lien": "https://github.com/parallax/jsPDF",
+    "role": "",
+    "groupe": "app"
+  },
+  {
+    "paquet": "jspdf-autotable",
+    "nom": "jspdf-autotable",
+    "version": "5.0.9",
+    "licence": "MIT",
+    "auteur": "Simon Bengtsson",
+    "lien": "https://simonbengtsson.github.io/jsPDF-AutoTable",
+    "role": "",
+    "groupe": "app"
+  },
+  {
+    "paquet": "lucide-react",
+    "nom": "lucide-react",
+    "version": "1.83.0",
+    "licence": "ISC",
+    "auteur": "Eric Fennis",
+    "lien": "https://lucide.dev",
+    "role": "Les icônes.",
+    "groupe": "app"
+  },
+  {
+    "paquet": "minisearch",
+    "nom": "minisearch",
+    "version": "7.2.0",
+    "licence": "MIT",
+    "auteur": "Luca Ongaro",
+    "lien": "https://lucaong.github.io/minisearch/",
+    "role": "La recherche dans les questions fréquentes, tolérante aux fautes.",
+    "groupe": "app"
+  },
+  {
+    "paquet": "motion",
+    "nom": "motion",
+    "version": "14.14.0",
+    "licence": "MIT",
+    "auteur": "Matt Perry",
+    "lien": "https://github.com/motiondivision/motion",
+    "role": "Les animations.",
+    "groupe": "app"
+  },
+  {
+    "paquet": "next",
+    "nom": "next",
+    "version": "16.4.6",
+    "licence": "MIT",
+    "auteur": "",
+    "lien": "https://nextjs.org",
+    "role": "Le cadre de l’application et des pages.",
+    "groupe": "app"
+  },
+  {
+    "paquet": "pdfjs-dist",
+    "nom": "pdfjs-dist",
+    "version": "6.5.438",
+    "licence": "Apache-2.0",
+    "auteur": "",
+    "lien": "https://mozilla.github.io/pdf.js/",
+    "role": "",
+    "groupe": "app"
+  },
+  {
+    "paquet": "react",
+    "nom": "react",
+    "version": "19.3.1",
+    "licence": "MIT",
+    "auteur": "",
+    "lien": "https://react.dev/",
+    "role": "L’interface.",
+    "groupe": "app"
+  },
+  {
+    "paquet": "react-day-picker",
+    "nom": "react-day-picker",
+    "version": "10.0.2",
+    "licence": "MIT",
+    "auteur": "Giampaolo Bellavite",
+    "lien": "https://daypicker.dev",
+    "role": "",
+    "groupe": "app"
+  },
+  {
+    "paquet": "react-dom",
+    "nom": "react-dom",
+    "version": "19.3.1",
+    "licence": "MIT",
+    "auteur": "",
+    "lien": "https://react.dev/",
+    "role": "L’affichage de l’interface dans le navigateur.",
+    "groupe": "app"
+  },
+  {
+    "paquet": "serwist",
+    "nom": "serwist",
+    "version": "9.6.0",
+    "licence": "MIT",
+    "auteur": "Google's Web DevRel Team",
+    "lien": "https://serwist.pages.dev",
+    "role": "Le service worker : hors ligne, mises à jour et notifications.",
+    "groupe": "app"
+  },
+  {
+    "paquet": "sonner",
+    "nom": "sonner",
+    "version": "2.0.8",
+    "licence": "MIT",
+    "auteur": "Emil Kowalski",
+    "lien": "https://sonner.emilkowal.ski/",
+    "role": "",
+    "groupe": "app"
+  },
+  {
+    "paquet": "tesseract.js",
+    "nom": "tesseract.js",
+    "version": "7.0.0",
+    "licence": "Apache-2.0",
+    "auteur": "",
+    "lien": "https://github.com/naptha/tesseract.js",
+    "role": "",
+    "groupe": "app"
+  },
+  {
+    "paquet": "uqr",
+    "nom": "uqr",
+    "version": "0.1.3",
+    "licence": "MIT",
+    "auteur": "Anthony Fu",
+    "lien": "https://github.com/unjs/uqr#readme",
+    "role": "Le QR code de l’écran d’installation.",
+    "groupe": "app"
+  },
+  {
+    "paquet": "zod",
+    "nom": "zod",
+    "version": "4.6.7",
+    "licence": "MIT",
+    "auteur": "Colin McDonnell",
+    "lien": "https://zod.dev",
+    "role": "La vérification des données importées et des codes d'ordonnance.",
+    "groupe": "app"
+  },
+  {
+    "paquet": "zxing-wasm",
+    "nom": "zxing-wasm",
+    "version": "3.1.8",
+    "licence": "MIT",
+    "auteur": "Ze-Zheng Wu",
+    "lien": "https://github.com/Sec-ant/zxing-wasm",
+    "role": "La lecture du code-barres des boîtes, sur le téléphone.",
+    "groupe": "app"
+  },
+  {
+    "paquet": "@playwright/test",
+    "nom": "@playwright/test",
+    "version": "1.65.1",
+    "licence": "Apache-2.0",
+    "auteur": "Microsoft Corporation",
+    "lien": "https://playwright.dev",
+    "role": "Les scénarios joués automatiquement sur ordinateur et téléphone.",
+    "groupe": "fabrication"
+  },
+  {
+    "paquet": "@serwist/cli",
+    "nom": "@serwist/cli",
+    "version": "9.6.0",
+    "licence": "MIT",
+    "auteur": "Google's Web DevRel Team",
+    "lien": "https://serwist.pages.dev",
+    "role": "La construction du service worker.",
+    "groupe": "fabrication"
+  },
+  {
+    "paquet": "@tailwindcss/postcss",
+    "nom": "@tailwindcss/postcss",
+    "version": "4.3.5",
+    "licence": "MIT",
+    "auteur": "",
+    "lien": "https://tailwindcss.com",
+    "role": "Le branchement des styles au build.",
+    "groupe": "fabrication"
+  },
+  {
+    "paquet": "@types/node",
+    "nom": "@types/node",
+    "version": "26.6.11",
+    "licence": "MIT",
+    "auteur": "",
+    "lien": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node",
+    "role": "Les types de Node.js.",
+    "groupe": "fabrication"
+  },
+  {
+    "paquet": "@types/react",
+    "nom": "@types/react",
+    "version": "19.3.3",
+    "licence": "MIT",
+    "auteur": "",
+    "lien": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react",
+    "role": "Les types de React.",
+    "groupe": "fabrication"
+  },
+  {
+    "paquet": "@types/react-dom",
+    "nom": "@types/react-dom",
+    "version": "19.3.0",
+    "licence": "MIT",
+    "auteur": "",
+    "lien": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom",
+    "role": "Les types de React DOM.",
+    "groupe": "fabrication"
+  },
+  {
+    "paquet": "typescript",
+    "nom": "@typescript/typescript6",
+    "version": "6.0.2",
+    "licence": "Apache-2.0",
+    "auteur": "Microsoft Corp.",
+    "lien": "https://www.typescriptlang.org/",
+    "role": "TypeScript pour la vérification du style du code.",
+    "groupe": "fabrication"
+  },
+  {
+    "paquet": "esbuild",
+    "nom": "esbuild",
+    "version": "0.28.2",
+    "licence": "MIT",
+    "auteur": "",
+    "lien": "https://github.com/evanw/esbuild",
+    "role": "La compilation du service worker.",
+    "groupe": "fabrication"
+  },
+  {
+    "paquet": "eslint",
+    "nom": "eslint",
+    "version": "10.16.0",
+    "licence": "MIT",
+    "auteur": "Nicholas C. Zakas",
+    "lien": "https://eslint.org",
+    "role": "La vérification du style du code.",
+    "groupe": "fabrication"
+  },
+  {
+    "paquet": "eslint-config-next",
+    "nom": "eslint-config-next",
+    "version": "16.4.6",
+    "licence": "MIT",
+    "auteur": "",
+    "lien": "https://nextjs.org/docs/app/api-reference/config/eslint",
+    "role": "Les règles de style de Next.js.",
+    "groupe": "fabrication"
+  },
+  {
+    "paquet": "tailwindcss",
+    "nom": "tailwindcss",
+    "version": "4.3.5",
+    "licence": "MIT",
+    "auteur": "",
+    "lien": "https://tailwindcss.com",
+    "role": "Les styles.",
+    "groupe": "fabrication"
+  },
+  {
+    "paquet": "@typescript/native",
+    "nom": "typescript",
+    "version": "7.0.2",
+    "licence": "Apache-2.0",
+    "auteur": "Microsoft Corp.",
+    "lien": "https://www.typescriptlang.org/",
+    "role": "La vérification des types (TypeScript 7).",
+    "groupe": "fabrication"
+  },
+  {
+    "paquet": "vitest",
+    "nom": "vitest",
+    "version": "5.1.2",
+    "licence": "MIT",
+    "auteur": "Anthony Fu",
+    "lien": "https://vitest.dev",
+    "role": "Les tests des règles de calcul.",
+    "groupe": "fabrication"
+  },
+  {
+    "paquet": "@simplewebauthn/server",
+    "nom": "@simplewebauthn/server",
+    "version": "14.1.0",
+    "licence": "MIT",
+    "auteur": "Matthew Miller",
+    "lien": "https://github.com/MasterKale/SimpleWebAuthn/tree/master/packages/server#readme",
+    "role": "",
+    "groupe": "relais"
+  },
+  {
+    "paquet": "web-push",
+    "nom": "web-push",
+    "version": "4.0.0",
+    "licence": "MPL-2.0",
+    "auteur": "Marco Castelluccio",
+    "lien": "https://github.com/web-push-libs/web-push#readme",
+    "role": "L’envoi des notifications par le relais.",
+    "groupe": "relais"
+  },
+  {
+    "paquet": "ws",
+    "nom": "ws",
+    "version": "8.23.1",
+    "licence": "MIT",
+    "auteur": "Einar Otto Stangvik",
+    "lien": "https://github.com/websockets/ws",
+    "role": "La mise en relation de deux téléphones par le relais.",
+    "groupe": "relais"
+  }
+]

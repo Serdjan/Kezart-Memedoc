@@ -1,0 +1,6 @@
+node_modules
+.next
+out
+# Le relais a sa propre image ; seul son package.json sert ici, au test des crédits.
+relais/*
+!relais/package.json

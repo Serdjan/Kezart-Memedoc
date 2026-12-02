@@ -1,0 +1,171 @@
+/*
+ * Jetons des pages publiques de Mémédoc, concept « L’heure de Mémé », version « bonne humeur ».
+ * Trois niveaux : primitifs (la valeur), rôles (clair, sombre, zone profonde), composants.
+ * Ils ne s'appliquent que si une page publique est affichée (:has(.lp-page)) : l'app garde les siens.
+ * Les jetons de l'app (--bg, --fg…) sont reliés aux rôles, pour que la FAQ et les pages de lecture suivent la charte.
+ */
+
+/* 1. Primitifs */
+:root:has(.lp-page) {
+  /* Les couleurs primitives sont communes à l’app et aux pages publiques : src/app/globals.css. */
+
+  --graisse-titre: 600;
+  --approche-titre: -0.015em;
+
+  /* Rapport 1,333 sur une base de 18 px, fluide entre 390 et 1440 px */
+  --taille-legende: 0.875rem;
+  --taille-appui: 1rem;
+  --taille-texte: 1.125rem;
+  --taille-sous-titre: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  --taille-titre: clamp(2rem, 1.45rem + 2.2vw, 3rem);
+  --taille-affiche: clamp(2.75rem, 1.9rem + 3.4vw, 4.5rem);
+  --interligne-texte: 1.45;
+  --interligne-appui: 1.4;
+  --interligne-legende: 1.35;
+
+  --espace-4: 4px; --espace-8: 8px; --espace-12: 12px; --espace-16: 16px; --espace-20: 20px; --espace-24: 24px;
+  --espace-32: 32px; --espace-48: 48px; --espace-64: 64px; --espace-96: 96px; --espace-128: 128px;
+
+  --rayon-12: 12px; --rayon-16: 16px; --rayon-20: 20px; --rayon-28: 28px; --rayon-rond: 999px;
+
+  --courbe-sortie: cubic-bezier(0.23, 1, 0.32, 1);
+  --duree-reponse: 160ms;
+  --duree-entree: 600ms;
+  --duree-trace: 1200ms;
+  --decalage: 60ms;
+}
+
+/* 2. Rôles, clair */
+:root:has(.lp-page) {
+  --fond: var(--couleur-papier-200);
+  --fond-alterne: var(--couleur-papier-300);
+  --surface: var(--couleur-papier-100);
+  --profond: var(--couleur-nuit-950);
+  --texte: var(--couleur-encre-900);
+  --texte-secondaire: var(--couleur-encre-600);
+  --accent: var(--couleur-vert-600);
+  --accent-survol: var(--couleur-vert-700);
+  --texte-sur-accent: var(--couleur-blanc);
+  --action: var(--couleur-vif-500);
+  --action-survol: var(--couleur-vif-400);
+  --action-ombre: var(--couleur-vif-ombre);
+  --texte-sur-action: var(--couleur-vif-encre);
+  --temps: var(--couleur-miel-600);
+  --temps-texte: var(--couleur-miel-700);
+  --prochaine: var(--couleur-vert-600);
+  --trait: color-mix(in oklch, var(--couleur-encre-900) 12%, transparent);
+  --trait-utile: var(--couleur-encre-400);
+  --focus: var(--couleur-vert-600);
+  --alerte: var(--couleur-rouge-700);
+  --ombre-grande: 0 40px 80px -40px color-mix(in oklch, var(--couleur-encre-900) 55%, transparent);
+  --ombre-proche: 0 14px 32px -16px color-mix(in oklch, var(--couleur-encre-900) 45%, transparent);
+  /* Cartes des étapes et bloc final : pastel de jour, teintes profondes de nuit */
+  --etape-1: var(--couleur-soleil-100); --etape-2: var(--couleur-corail-100); --etape-3: var(--couleur-menthe-100);
+  --etape-texte: var(--couleur-encre-900); --etape-secondaire: #4a3a2c; --etape-numero: #6b5646;
+  --relance-fond: var(--couleur-soleil-400); --relance-titre: var(--couleur-encre-900); --relance-texte: #4a3a2c;
+  --tel-anneau: 0 0 0 0 transparent;
+}
+
+/* 2 bis. Rôles, sombre : suit le téléphone, sauf choix « Clair » dans l'app */
+@media (prefers-color-scheme: dark) {
+  :root:has(.lp-page):not([data-theme="light"]) {
+    --fond: var(--couleur-nuit-950);
+    --fond-alterne: var(--couleur-nuit-900);
+    --surface: var(--couleur-nuit-900);
+    --profond: var(--couleur-nuit-900);
+    --texte: var(--couleur-nuit-100);
+    --texte-secondaire: var(--couleur-nuit-300);
+    --accent: var(--couleur-vert-300);
+    --accent-survol: var(--couleur-vert-200);
+    --texte-sur-accent: var(--couleur-vert-950);
+    --temps: var(--couleur-miel-300);
+    --temps-texte: var(--couleur-miel-300);
+    --prochaine: var(--couleur-vert-300);
+    --trait: color-mix(in oklch, var(--couleur-nuit-100) 12%, transparent);
+    --trait-utile: var(--couleur-nuit-500);
+    --focus: var(--couleur-vert-300);
+    --alerte: var(--couleur-rouge-300);
+    --ombre-grande: 0 40px 80px -40px rgb(0 0 0 / 0.7);
+    --ombre-proche: 0 14px 32px -16px rgb(0 0 0 / 0.6);
+    --etape-1: color-mix(in oklch, var(--couleur-soleil-400) 22%, var(--couleur-nuit-900));
+    --etape-2: color-mix(in oklch, var(--couleur-corail-500) 24%, var(--couleur-nuit-900));
+    --etape-3: color-mix(in oklch, var(--couleur-vert-300) 22%, var(--couleur-nuit-900));
+    --etape-texte: var(--couleur-nuit-100); --etape-secondaire: color-mix(in oklch, var(--couleur-nuit-100) 70%, var(--couleur-nuit-300)); --etape-numero: var(--couleur-soleil-400);
+    --relance-fond: color-mix(in oklch, var(--couleur-soleil-400) 26%, var(--couleur-nuit-900));
+    --relance-titre: var(--couleur-soleil-400); --relance-texte: color-mix(in oklch, var(--couleur-nuit-100) 70%, var(--couleur-nuit-300));
+    --tel-anneau: 0 0 0 1.5px rgb(255 255 255 / 0.14);
+  }
+}
+:root[data-theme="dark"]:has(.lp-page) {
+  --fond: var(--couleur-nuit-950);
+  --fond-alterne: var(--couleur-nuit-900);
+  --surface: var(--couleur-nuit-900);
+  --profond: var(--couleur-nuit-900);
+  --texte: var(--couleur-nuit-100);
+  --texte-secondaire: var(--couleur-nuit-300);
+  --accent: var(--couleur-vert-300);
+  --accent-survol: var(--couleur-vert-200);
+  --texte-sur-accent: var(--couleur-vert-950);
+  --temps: var(--couleur-miel-300);
+  --temps-texte: var(--couleur-miel-300);
+  --prochaine: var(--couleur-vert-300);
+  --trait: color-mix(in oklch, var(--couleur-nuit-100) 12%, transparent);
+  --trait-utile: var(--couleur-nuit-500);
+  --focus: var(--couleur-vert-300);
+  --alerte: var(--couleur-rouge-300);
+  --ombre-grande: 0 40px 80px -40px rgb(0 0 0 / 0.7);
+  --ombre-proche: 0 14px 32px -16px rgb(0 0 0 / 0.6);
+  --etape-1: color-mix(in oklch, var(--couleur-soleil-400) 22%, var(--couleur-nuit-900));
+  --etape-2: color-mix(in oklch, var(--couleur-corail-500) 24%, var(--couleur-nuit-900));
+  --etape-3: color-mix(in oklch, var(--couleur-vert-300) 22%, var(--couleur-nuit-900));
+  --etape-texte: var(--couleur-nuit-100); --etape-secondaire: color-mix(in oklch, var(--couleur-nuit-100) 70%, var(--couleur-nuit-300)); --etape-numero: var(--couleur-soleil-400);
+  --relance-fond: color-mix(in oklch, var(--couleur-soleil-400) 26%, var(--couleur-nuit-900));
+  --relance-titre: var(--couleur-soleil-400); --relance-texte: color-mix(in oklch, var(--couleur-nuit-100) 70%, var(--couleur-nuit-300));
+  --tel-anneau: 0 0 0 1.5px rgb(255 255 255 / 0.14);
+}
+
+/* Les jetons de l'app suivent les rôles (FAQ, crédits et pages de lecture utilisent les classes Tailwind de l'app) */
+:root:has(.lp-page) {
+  --bg: var(--fond);
+  --fg: var(--texte);
+  --muted: var(--texte-secondaire);
+  --line: var(--trait);
+  --accent-fg: var(--texte-sur-accent);
+  --stop: var(--alerte);
+}
+
+/* 2 ter. Zone profonde : une section vert franc dans la page (la confiance). Les rôles y prennent des valeurs
+   claires sur vert, ses composants restent les mêmes. */
+.lp-profond {
+  --fond: var(--couleur-vert-800);
+  --fond-alterne: rgb(255 255 255 / 0.1);
+  --surface: var(--couleur-papier-100);
+  --texte: #f4fff9;
+  --texte-secondaire: #d2f1e3;
+  --accent: var(--couleur-soleil-400);
+  --accent-survol: var(--couleur-soleil-100);
+  --texte-sur-accent: var(--couleur-encre-900);
+  --trait: rgb(255 255 255 / 0.18);
+  --trait-utile: rgb(255 255 255 / 0.5);
+  --focus: var(--couleur-soleil-400);
+  --ombre-proche: 0 14px 32px -16px rgb(0 0 0 / 0.45);
+  background: var(--fond);
+  color: var(--texte);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lp-profond { --fond: #0b4a33; }
+}
+:root[data-theme="dark"] .lp-profond { --fond: #0b4a33; }
+
+/* 3. Composants : seulement ce qu'un rôle ne dit pas */
+:root:has(.lp-page) {
+  --bouton-hauteur: 52px;
+  --bouton-hauteur-court: 44px;
+  --bouton-rayon: var(--rayon-12);
+  /* 52 px de haut → 15 px en haut et en bas, 28 px sur les côtés */
+  --bouton-marge: 28px;
+  --bouton-marge-court: 24px;
+  --police-texte-correction: 0.1em; /* Atkinson : redescend le texte pour le centrer sur ses capitales, mesuré au pixel */
+  --bulle-rayon: var(--rayon-20);
+  --texte-largeur: 32em; /* 70 caractères environ en Atkinson */
+}

@@ -1,0 +1,19 @@
+# Mémédoc
+
+> Médicaments, exercices du kiné, soins, règles, votre ado ou un parent à suivre : Mémédoc vous rappelle tout. Gratuit, sans compte, données sur le téléphone. C’est un pense-bête en français, une application web installable (PWA) sur iPhone, Android et ordinateur. Elle n’est pas un dispositif médical.
+
+- Ce qu'elle fait : la personne saisit les valeurs de son ordonnance (intervalle minimum entre deux prises, maximum sur 24 heures, substances). Mémédoc note l'heure de chaque prise, rappelle d'après ces réglages quand une nouvelle prise est possible, et additionne une même substance (le paracétamol, par exemple) sur tous les médicaments.
+- Ce qu'elle ne fait pas : elle ne propose aucune posologie, ne remplace ni le médecin ni le pharmacien, et ne donne aucun conseil de prise. Seul repère public affiché : 3 g de paracétamol par 24 h sans ordonnance pour un adulte de plus de 50 kg (ANSM), toujours remplacé par le plafond de l'ordonnance.
+- Données : les médicaments, les prises et les réglages restent sur le téléphone (IndexedDB). Aucun compte, aucun cookie, aucune publicité. Le serveur de rappels ne reçoit qu'une heure et un code au hasard.
+- Autres suivis : rappels du quotidien ajoutés pas à pas (exercices du kiné, soin, piqûre), suivi du cycle, plusieurs personnes sur un même téléphone (enfants gérés par un adulte), synchronisation directe avec le téléphone d'un proche. Un adolescent a ses propres rappels sur son téléphone, relié à celui de ses parents, qui peuvent être prévenus quand c'est fait.
+- En cas d'urgence : appeler le 15 (ou le 112).
+
+## Pages
+
+- [Accueil](https://memedoc.fr/) : présentation et installation
+- [Questions fréquentes](https://memedoc.fr/faq) : installation, notifications, prises oubliées, paracétamol, proche aidant, données
+- [Conseils de Mémé](https://memedoc.fr/conseils) : se soulager sans médicament (mal de dos, entorse, rhume, mal de gorge, fortes chaleurs), d’après Santé publique France et sante.fr
+- [Base des médicaments](https://memedoc.fr/medicaments) : la liste des médicaments que connaît l’app (nom, forme, substances actives, codes-barres), copiée de la base publique des médicaments, sans posologie
+- [À propos](https://memedoc.fr/a-propos) : histoire du projet et crédits des logiciels libres
+- [Confidentialité](https://memedoc.fr/confidentialite) : ce qui est enregistré, où et combien de temps
+- [Mentions légales](https://memedoc.fr/mentions-legales) : éditeur, hébergeur et limites de l'app

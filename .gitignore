@@ -1,0 +1,26 @@
+node_modules
+.next
+out
+public/sw.js
+public/sw.js.map
+public/swe-worker-*.js
+*.tsbuildinfo
+.env*.local
+relais/node_modules
+relais/data
+public/vendor
+# Secrets et données locales : ne jamais publier
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite
+*.sqlite-*
+relais/.env
+# Fichiers de travail
+/captures/
+.DS_Store
+test-results/
+playwright-report/
+

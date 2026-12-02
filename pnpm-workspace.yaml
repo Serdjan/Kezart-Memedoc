@@ -1,0 +1,6 @@
+allowBuilds:
+  core-js: false
+  esbuild: false
+  tesseract.js: false
+minimumReleaseAgeExclude:
+  - lucide-react@1.83.0

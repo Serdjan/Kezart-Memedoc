@@ -1,0 +1,948 @@
+/* Mémédoc : une colonne étroite, lisible de loin, gros boutons (48 px minimum). */
+@import "tailwindcss";
+
+/* Thème sombre : suit le téléphone, sauf si la personne a choisi « Clair » ou « Sombre ». */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]) *) { @slot; }
+  }
+  &:where([data-theme="dark"] *) { @slot; }
+}
+/* La même règle pour <html> lui-même : les rôles sombres ne s'écrivent qu'une fois. */
+@custom-variant racine-sombre {
+  @media (prefers-color-scheme: dark) {
+    &:not([data-theme="light"]) { @slot; }
+  }
+  &[data-theme="dark"] { @slot; }
+}
+
+/*
+ * Les seules couleurs écrites en dur : les primitives, communes à l'app et aux pages publiques (décision 48).
+ * Les rôles de l'app (--bg, --fg…) puis ceux des pages publiques (jetons.css) les reprennent.
+ */
+:root {
+  --couleur-papier-100: #fffdf7;
+  --couleur-papier-200: #fffaf0;
+  --couleur-papier-300: #fbefd8;
+  --couleur-encre-900: #2a2118;
+  --couleur-encre-600: #5e5045;
+  --couleur-encre-400: #8c7b6b;
+  --couleur-vert-800: #0a7a52; /* la section confiance */
+  --couleur-vert-700: #066b41;
+  --couleur-vert-600: #087a4a; /* le vert lisible : liens, page en cours */
+  --couleur-vif-500: #1fcb82; /* le vert vif des boutons */
+  --couleur-vif-400: #2ee094;
+  --couleur-vif-ombre: #0b8a55;
+  --couleur-vif-encre: #062b1b;
+  --couleur-vert-300: #4cc596;
+  --couleur-vert-200: #6fd6ac;
+  --couleur-vert-950: #06170f;
+  --couleur-miel-700: #8f5510;
+  --couleur-miel-600: #b06a12;
+  --couleur-miel-300: #f0b062;
+  --couleur-nuit-950: #101317;
+  --couleur-nuit-900: #1a1f26;
+  --couleur-nuit-100: #eef1f5;
+  --couleur-nuit-300: #a9b1bc;
+  --couleur-nuit-500: #6e7884;
+  --couleur-soleil-400: #ffd84d;
+  --couleur-soleil-100: #fff1b8;
+  --couleur-corail-500: #ff6b57;
+  --couleur-corail-100: #ffd9d1;
+  --couleur-menthe-100: #bfeedd;
+  --couleur-lilas-100: #e5dcff;
+  --couleur-violet-500: #7c5cff;
+  --couleur-rouge-700: #a8231b;
+  --couleur-rouge-300: #ff8b80;
+  --couleur-blanc: #ffffff;
+  /* Les trois polices et le téléphone dessiné : communs à l'app (tutos d'installation) et aux pages publiques */
+  --police-titre: "Jost", system-ui, sans-serif; /* les chiffres ronds des pendules de cuisine des années 60 et 70 */
+  --police-rigolo: "Fredoka", "Jost", system-ui, sans-serif; /* les touches rigolotes seulement : ruban, pastilles, bulle de Mémé */
+  --police-texte: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --telephone-rapport: 9 / 19.5;
+  --telephone-bord: 0.033;
+  --telephone-arrondi: 0.14;
+  --tel-anneau: 0 0 0 0 transparent;
+  --ombre-grande: 0 30px 60px -30px rgb(60 40 10 / 0.45);
+  /* Ceux de l'app seulement */
+  --couleur-papier-fond: #fdf3e1;
+  --couleur-papier-trait: #ecdcc0;
+  --couleur-menthe-200: #d6f5e6;
+  --couleur-nuit-800: #2b323c;
+  --couleur-vert-nuit-fond: #163428;
+  --couleur-vert-nuit: #5fd3a3;
+  --couleur-miel-nuit-fond: #3a2a14;
+  --couleur-rouge-nuit-fond: #3d1916;
+}
+
+/* La colonne de l'app : étroite sur téléphone et tablette, plus large sur un grand écran. */
+:root { --colonne: 560px; }
+@media (min-width: 1200px) { :root { --colonne: 720px; } }
+
+/* Les rôles de l'app, en clair puis en sombre. */
+:root {
+  --bg: var(--couleur-papier-fond); --surface: var(--couleur-papier-100); --fg: var(--couleur-encre-900);
+  --muted: var(--couleur-encre-600); --line: var(--couleur-papier-trait);
+  --accent: var(--couleur-vert-600); --accent-fg: var(--couleur-blanc); --ok: var(--couleur-vert-600); --ok-bg: var(--couleur-menthe-200);
+  --wait: var(--couleur-miel-700); --wait-bg: var(--couleur-soleil-100); --stop: var(--couleur-rouge-700); --stop-bg: var(--couleur-corail-100);
+  --vif: var(--couleur-vif-500); --vif-encre: var(--couleur-vif-encre); --vif-ombre: var(--couleur-vif-ombre);
+  --ombre: rgb(90 60 20 / 18%);
+  --carte-ombre: 0 1px 0 rgb(120 80 20 / 6%), 0 14px 32px rgb(120 80 20 / 9%);
+  --verre: rgb(255 253 247 / 72%); --verre-bord: rgb(255 255 255 / 70%);
+  /* L'élément choisi d'une barre d'onglets ou d'un sélecteur segmenté : une pastille teintée, l'encre en vert lisible. */
+  --choisi-fond: color-mix(in oklab, var(--vif) 26%, transparent); --choisi-encre: var(--couleur-vert-700);
+  color-scheme: light;
+}
+:root {
+  @variant racine-sombre {
+    --bg: var(--couleur-nuit-950); --surface: var(--couleur-nuit-900); --fg: var(--couleur-nuit-100);
+    --muted: var(--couleur-nuit-300); --line: var(--couleur-nuit-800);
+    --accent: var(--couleur-vert-300); --accent-fg: var(--couleur-vert-950); --ok: var(--couleur-vert-nuit); --ok-bg: var(--couleur-vert-nuit-fond);
+    --wait: var(--couleur-miel-300); --wait-bg: var(--couleur-miel-nuit-fond); --stop: var(--couleur-rouge-300); --stop-bg: var(--couleur-rouge-nuit-fond);
+    --ombre: rgb(0 0 0 / 45%); --carte-ombre: 0 14px 32px rgb(0 0 0 / 28%);
+    --verre: rgb(26 31 38 / 70%); --verre-bord: rgb(255 255 255 / 10%); --tel-anneau: 0 0 0 1.5px rgb(255 255 255 / 0.14); --ombre-grande: 0 30px 60px -30px rgb(0 0 0 / 0.7);
+    --choisi-fond: color-mix(in oklab, var(--vif) 18%, transparent); --choisi-encre: var(--couleur-vert-300);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-fond: var(--bg);
+  --color-surface: var(--surface);
+  --color-texte: var(--fg);
+  --color-discret: var(--muted);
+  --color-trait: var(--line);
+  --color-accent: var(--accent);
+  --color-sur-accent: var(--accent-fg);
+  --color-ok: var(--ok);
+  --color-ok-fond: var(--ok-bg);
+  --color-attente: var(--wait);
+  --color-attente-fond: var(--wait-bg);
+  --color-arret: var(--stop);
+  --color-arret-fond: var(--stop-bg);
+  --font-texte: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Les chiffres gardent la police du texte (zéro sans barre, lisible), à largeur égale pour s’aligner. */
+  --font-chiffres: var(--font-texte);
+  /* Trois polices, comme la page d'accueil : Jost pour les titres, Fredoka pour les seules touches rigolotes (pastilles). */
+  --font-titre: "Jost", system-ui, sans-serif;
+  --font-rigolo: "Fredoka", "Jost", system-ui, sans-serif;
+  --ease-nette: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/*
+ * Haut de l'écran et gouttières : un seul endroit. Le haut tient compte de la barre d'état quand la page passe dessous
+ * (viewport-fit=cover) ; ailleurs il reste à 20 px.
+ */
+:root {
+  --haut-page: max(20px, calc(env(safe-area-inset-top, 0px) + 8px));
+  --gouttiere-g: max(16px, env(safe-area-inset-left, 0px));
+  --gouttiere-d: max(16px, env(safe-area-inset-right, 0px));
+  /* Bord du contenu de chaque côté : la gouttière, ou la place du rail de navigation sur écran large. */
+  --page-g: var(--gouttiere-g);
+  --page-d: var(--gouttiere-d);
+  /* Bas de l'en-tête collant, où commence le rail de navigation sur écran large. */
+  --entete-bas: 0px;
+}
+/*
+ * Avec l'en-tête, le haut de page passe du corps à l'en-tête : un élément collant se cale sous la marge intérieure
+ * de ce qui défile, et le corps doit donc n’en avoir aucune en haut. 44 px de sélecteur + 8 px dessous.
+ */
+body:has(.app-entete) { padding-top: 0; --entete-bas: calc(var(--haut-page) + 52px); }
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply m-0 bg-fond font-texte text-texte text-lg leading-[1.45];
+    padding: var(--haut-page) var(--page-d) calc(96px + env(safe-area-inset-bottom, 0px)) var(--page-g);
+  }
+  h1 { @apply m-0 font-titre text-[2.1rem] leading-[1.1] font-semibold tracking-[-0.01em] text-balance; }
+  h2 { @apply mt-2 font-titre text-[1.35rem] font-semibold tracking-[-0.01em]; }
+  h3 { @apply mt-2 text-[1.05rem] font-bold; }
+  h1[tabindex="-1"]:focus { outline: none; }
+  p { @apply my-0; }
+
+  /* Un bouton fichier (label autour d’un champ fichier) a exactement l'apparence d'un bouton. */
+  button, .app-bouton {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-trait bg-surface px-6 py-3 text-texte no-underline text-balance;
+    font: inherit;
+    font-weight: 700;
+  }
+  button:disabled { @apply cursor-not-allowed opacity-55; }
+  /* Tactile : pas de délai de double appui, pas de flash gris, un retour net à l'appui. */
+  button, a, input, select, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  @media (prefers-reduced-motion: no-preference) {
+    button { transition: transform 160ms var(--ease-nette), border-color 200ms ease, background-color 200ms ease; }
+    button:not(:disabled):active { transform: scale(0.97); }
+  }
+  @media (prefers-reduced-motion: reduce) { button:not(:disabled):active { filter: brightness(0.94); } }
+  @media (hover: hover) and (pointer: fine) { button:not(:disabled):hover { @apply border-accent; } }
+  :focus-visible { @apply outline-3 outline-offset-2 outline-accent; }
+
+  /*
+   * Une seule règle de fond : le papier (--bg) est le fond de la page et de ses barres. Tout ce qui est posé dessus,
+   * ce qui se touche (bouton), se remplit (champ, liste, heure) ou regroupe (carte, calendrier, liste), prend la
+   * surface (--surface), en clair comme en sombre. Un élément sans fond n'est que du texte : un lien, un retour.
+   */
+  input, select, textarea {
+    @apply min-h-12 w-full rounded-[10px] border border-trait bg-surface px-3 py-2.5 text-texte;
+    font: inherit;
+    /* La valeur saisie n'est pas un titre : jamais le gras ni la petite taille de son libellé. */
+    font-weight: 400;
+    font-size: 1rem;
+  }
+  /*
+   * Un champ ne dépasse jamais sa colonne. Sur iPhone, WebKit donne aux champs d'heure et de date une largeur
+   * minimale (celle de son affichage natif) que Chromium n'a pas : dans une colonne « auto », elle l'élargissait
+   * hors de sa carte. D'où min-width: 0 sur les champs, et des libellés dont la colonne ne grandit jamais (minmax(0, 1fr)).
+   */
+  input, select, textarea { min-width: 0; }
+  input[type="time"], input[type="date"] { display: block; -webkit-appearance: none; appearance: none; }
+  input[type="time"]::-webkit-date-and-time-value, input[type="date"]::-webkit-date-and-time-value { text-align: start; }
+  input[type="time"], input[type="number"] { @apply font-chiffres; }
+  /*
+   * Case à cocher dessinée, la même en clair et en sombre : un carré bordé (contraste 3:1 au moins), plein d'accent
+   * avec une coche une fois cochée. La coche est un masque : elle prend la couleur du texte sur accent.
+   */
+  input[type="checkbox"] {
+    @apply grid size-[26px] min-h-0 flex-none cursor-pointer place-content-center rounded-[7px] border-2 border-[var(--muted)] bg-surface p-0;
+    -webkit-appearance: none; appearance: none;
+  }
+  input[type="checkbox"]::before {
+    @apply size-4 opacity-0;
+    content: "";
+    background: var(--accent-fg);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  input[type="checkbox"]:checked { @apply border-accent bg-accent; }
+  input[type="checkbox"]:checked::before { @apply opacity-100; }
+  input[type="checkbox"]:focus-visible { @apply outline-3 outline-offset-2 outline-accent; }
+  label { @apply grid grid-cols-[minmax(0,1fr)] gap-1.5 text-[0.95rem] font-bold; }
+  /* Un groupe de réglages : une carte posée sur le papier, son titre dedans (le float sort la légende du trait). */
+  fieldset { @apply m-0 grid gap-3 rounded-[30px] border border-transparent bg-surface p-[18px]; box-shadow: var(--carte-ombre); }
+  /* Jamais une carte dans une carte : un groupe posé dans une carte n'est qu'une section, sous un trait. */
+  :is(.app-carte, fieldset) fieldset { @apply rounded-none border-0 border-t border-trait bg-transparent px-0 pt-4 pb-0 shadow-none; }
+  legend { @apply float-left w-full p-0 font-titre text-[1.2rem] font-semibold tracking-[-0.01em]; }
+}
+
+@layer components {
+  .app-page { @apply mx-auto flex max-w-(--colonne) flex-col gap-[18px]; }
+  .app-heure { @apply font-chiffres text-[0.95rem] text-discret; }
+  /* Message encadré : une seule forme, quatre tons (neutre, attention, arrêt, réussite). */
+  .app-bandeau { @apply grid gap-2 rounded-xl border border-trait bg-surface px-3.5 py-3 text-[0.95rem] text-discret; }
+  /* Le passage lu sur l'ordonnance, sous le nom du médicament : à comparer avec le papier. */
+  .app-lu { @apply m-0 grid gap-1 rounded-xl bg-fond px-3.5 py-2.5; }
+  .app-lu figcaption { @apply text-[0.85rem] text-discret; }
+  .app-lu blockquote { @apply m-0 text-[0.95rem] whitespace-pre-line; }
+  .app-bandeau.app-attention { @apply border-attente bg-attente-fond text-attente; }
+  .app-bandeau.app-arret { @apply border-arret bg-arret-fond text-arret; }
+  .app-mot-attention { @apply text-arret; }
+  /* Arrondi concentrique : 30 − 18 (marge) = 12, celui des boutons de la carte */
+  .app-carte { @apply flex flex-col gap-3 rounded-[30px] border border-transparent bg-surface p-[18px]; box-shadow: var(--carte-ombre); }
+  /* Carte ouverte depuis une notification : un anneau d'accent qui s'efface (une couleur, pas un mouvement). */
+  .app-carte-visee { animation: app-carte-visee 2.4s ease-out; }
+  @keyframes app-carte-visee {
+    from, 40% { box-shadow: 0 0 0 3px var(--accent), var(--carte-ombre); }
+    to { box-shadow: 0 0 0 3px transparent, var(--carte-ombre); }
+  }
+  .app-carte-haut { @apply flex flex-wrap items-start justify-between gap-x-3 gap-y-2; }
+  /* Le nom, ses outils et la dose prennent toute la largeur : la pastille d'état passe dessous, à toutes les largeurs. */
+  .app-carte-haut > div { @apply min-w-0 basis-full; }
+  /* Le nom d'une carte et ses outils (modifier, pause), rangés en haut à droite sans pousser le nom. */
+  .app-carte-titre { @apply flex items-start justify-between gap-2; }
+  .app-carte-titre .app-nom { @apply min-w-0 pt-1; }
+  .app-carte-outils { @apply -mr-2 -mt-1 flex flex-none gap-4; }
+  .app-nom { @apply m-0 font-titre text-[1.5rem] font-semibold tracking-[-0.01em]; }
+  .app-dose { @apply text-base text-discret; }
+  .app-pastille { @apply flex-none whitespace-nowrap rounded-[11px] px-3 py-1.5 font-rigolo text-[0.85rem] font-semibold tracking-[0.01em]; }
+  .app-pastille.app-ok { @apply bg-ok-fond text-ok; }
+  .app-pastille.app-attente { @apply bg-attente-fond text-attente; }
+  .app-pastille.app-arret { @apply bg-arret-fond text-arret; }
+  .app-grand { @apply font-chiffres text-[2.2rem] leading-[1.1] font-bold; }
+  .app-grand.app-grand-texte { @apply font-texte text-[1.4rem]; }
+  .app-grand small { @apply mt-1 block font-texte text-base font-normal text-discret; }
+  .app-stats { @apply grid grid-cols-2 gap-2.5; }
+  .app-stat { @apply border-t border-trait pt-2; }
+  .app-stat b { @apply block font-chiffres text-[1.15rem]; }
+  .app-stat span { @apply block text-[0.88rem] leading-[1.35] text-discret; }
+  .app-points { @apply mt-1 flex flex-wrap gap-[5px]; }
+  .app-point { @apply size-3.5 rounded-full border-2 border-[var(--vif-ombre)]; }
+  .app-point.app-plein { @apply bg-[var(--vif)]; }
+  .app-note { @apply m-0 max-w-[36em] text-base text-discret; }
+  /* Récap replié d'une carte du jour (DernieresPrises) : un trait le sépare, comme un fieldset dans une carte. */
+  /* Un repli dans une carte (ou sous le médicament choisi, dans la carte de l'ajout) n'est pas une carte dans la carte (décision 73). */
+  :is(.app-carte, .app-source) > details.app-repli { @apply rounded-none border-0 border-t border-trait bg-transparent px-0 pt-1 pb-0 shadow-none; }
+  :is(.app-carte, .app-source) > details.app-repli[open] { @apply pb-1; }
+  .app-recap-prises { @apply m-0 -mt-1 grid max-w-md; }
+  .app-recap-prises > div { @apply flex flex-wrap items-baseline justify-between gap-x-4 py-1.5; }
+  .app-recap-prises > div + div { @apply border-t border-trait; }
+  .app-recap-prises dt { @apply text-discret; }
+  .app-recap-prises dd { @apply m-0 flex flex-wrap justify-end gap-x-[0.5ch] font-chiffres font-bold tabular-nums; }
+  .app-recap-prises dd > span { @apply whitespace-nowrap; }
+  .app-recap-prises .app-recap-rien { @apply font-texte font-normal text-discret; }
+  /* Action secondaire discrète, en lien souligné plutôt qu'en bouton encadré. */
+  .app-lien-bouton { @apply min-h-11 justify-self-start border-0 bg-transparent px-0 py-0 text-[0.92rem] text-discret underline underline-offset-4 hover:text-accent; }
+  .app-lien-externe { @apply inline-flex min-h-11 items-center gap-1.5 justify-self-start text-[0.92rem] text-texte underline underline-offset-4 hover:text-accent; }
+  /* Une paire d'actions : côte à côte, 16 px entre elles ; en colonne seulement si l'écran est trop étroit. */
+  .app-actions { @apply flex flex-wrap gap-4; }
+  /* Dans une carte : l'action principale sur toute la largeur, la secondaire en lien juste dessous (8 px). */
+  .app-carte > .app-actions { @apply grid gap-1; }
+  /* Un bouton secondaire seul garde sa largeur : seule l'action principale prend toute la carte. */
+  .app-carte > .app-actions > button:not(.app-principal, .app-prendre, .app-discret, .app-danger) { @apply justify-self-start; }
+  /* Un secondaire encadré (« Annuler ») reste un bouton : 16 px sous l'action principale, comme deux actions voisines. */
+  .app-carte > .app-actions:has(> button:not(.app-principal, .app-prendre, .app-discret, .app-danger)) { @apply gap-4; }
+  .app-carte > .app-actions > .app-discret { @apply min-h-11 justify-self-center border-0 bg-transparent px-3 py-1 text-[0.95rem] font-bold underline underline-offset-4; }
+  /* Étapes du premier lancement : la rangée d'actions, puis le lien qui saute, à 8 px dessous. */
+  .app-actions-etape { @apply grid justify-items-start gap-2; }
+  /* Exporter : un libellé et deux boutons côte à côte (fichiers faits sur le téléphone, partagés ou téléchargés). */
+  .app-exporter { @apply flex flex-wrap items-center gap-x-4 gap-y-2.5; }
+  .app-exporter > span { @apply basis-full text-[0.95rem] font-bold; }
+  .app-exporter > button { @apply flex-[1_1_150px]; }
+  .app-modifier { @apply inline-flex shrink-0 items-center gap-2; }
+  /* Le retour en haut d’une fiche : il nomme l’écran où il ramène. */
+  .app-retour { @apply min-h-11 justify-self-start border-0 bg-transparent px-1 py-1 font-bold text-accent; }
+  /*
+   * Haut des écrans de l'app, collé et opaque, comme la barre de navigation d’iOS (décision 62).
+   * iOS 26 et plus floute le haut d'une app web installée (barre d'état et une quarantaine de points dessous),
+   * et ce flou mange les touchers. WebKit le remplace par une couleur unie quand un élément fixe ou collant,
+   * opaque, sans backdrop-filter, couvre le haut sur au moins 90 % de la largeur : c'est cet en-tête.
+   * Le sélecteur de personne y reste toujours à sa place, jamais sous la barre d'état.
+   */
+  .app-entete {
+    @apply sticky top-0 z-20 block bg-fond;
+    margin: 0 calc(-1 * var(--page-d)) 10px calc(-1 * var(--page-g));
+    padding: var(--haut-page) var(--page-d) 8px var(--page-g);
+  }
+  /* Le contenu de la barre s'aligne sur la colonne de la page (même largeur, même centrage que .app-page). */
+  .app-entete-contenu { @apply mx-auto flex min-h-11 max-w-(--colonne) items-center justify-between gap-3; }
+  /* Sur un onglet : le logo et le nom. Sur une page ouverte : le retour, à leur place. */
+  .app-marque { @apply flex min-w-0 flex-1 items-center gap-2.5; }
+  .app-marque img { @apply size-8 flex-none rounded-lg; }
+  .app-marque-texte { @apply truncate font-titre text-[1.15rem] font-semibold tracking-[-0.01em]; }
+  .app-entete-retour { @apply flex min-w-0 flex-1; }
+  .app-entete-retour:empty, .app-entete:has(.app-entete-retour > *) .app-marque { @apply hidden; }
+  .app-entete .app-retour { @apply -ml-1.5 max-w-full truncate text-[1.05rem]; }
+  .app-entete::after {
+    @apply pointer-events-none absolute inset-x-0 top-full h-3;
+    content: "";
+    background: linear-gradient(var(--bg), transparent);
+  }
+  /* Réglages : une liste de lignes groupées, comme dans les apps du téléphone ; chaque ligne ouvre sa page. */
+  /*
+   * Pile de pages (PilePages) : elle déborde jusqu'aux bords de l'écran pour que la page ouverte arrive du bord.
+   * La page en cours est dans le flux ; l'autre se pose par-dessus en absolu, le temps du glissement.
+   */
+  .app-pile {
+    @apply relative;
+    overflow: clip;
+    margin-inline: calc(-1 * var(--gouttiere-g)) calc(-1 * var(--gouttiere-d));
+    /* Une page ouverte commence sous l'en-tête collant, pas dessous. */
+    scroll-margin-top: var(--entete-bas);
+  }
+  .app-pile-page {
+    @apply relative grid content-start gap-[18px] bg-fond;
+    padding-inline: var(--gouttiere-g) var(--gouttiere-d);
+  }
+  .app-pile-dessous { @apply absolute inset-x-0 top-0; }
+  .app-pile-haut { z-index: 1; min-height: 100dvh; touch-action: pan-y; }
+  /* L'ombre de la page qui glisse : à sa gauche, hors de l'écran une fois posée. */
+  .app-pile-haut::before { content: ""; @apply pointer-events-none absolute inset-y-0 -left-8 w-8; background: linear-gradient(to left, var(--ombre), transparent); }
+  .app-pile-voile { @apply pointer-events-none absolute inset-0 bg-black; opacity: 0; }
+  .app-reglages-groupe { @apply grid gap-1.5; }
+  .app-reglages-groupe h2 { @apply mx-0 mt-2 mb-0 text-[1.05rem]; }
+  .app-reglages-liste { @apply m-0 list-none overflow-hidden rounded-[30px] bg-surface p-0; box-shadow: var(--carte-ombre); }
+  .app-ligne-detail { @apply block text-base leading-snug text-discret; }
+  .app-reglages-liste li { @apply relative; }
+  .app-reglages-liste li + li::before { content: ""; @apply absolute top-0 right-0 left-[62px] border-t border-trait; }
+  .app-reglages-liste :is(button, a) {
+    @apply flex min-h-14 w-full items-start gap-3.5 rounded-none border-0 bg-transparent px-4 py-3 text-left text-[1.05rem] font-normal text-texte no-underline shadow-none;
+  }
+  .app-reglages-liste :is(button, a):active { background: color-mix(in oklch, var(--fg) 8%, transparent); transform: none; }
+  .app-reglages-liste :is(button, a):focus-visible { @apply -outline-offset-4; }
+  /* L'icône (ou la pastille) reste en haut, à 16 px du bord comme du coin de la carte ; une ligne seule se centre sur elle. */
+  .app-reglages-liste .app-ligne-texte { @apply flex min-h-[34px] min-w-0 flex-1 flex-col justify-center; }
+  .app-reglages-liste .app-reglages-fleche { @apply self-center; }
+  .app-reglages-icone { @apply size-[34px] flex-none p-1 text-accent; }
+  .app-reglages-liste .app-pastille-personne { @apply size-[34px] rounded-[14px]; }
+  .app-reglages-fleche { @apply size-5 flex-none text-discret; }
+  /* Dans une page des Réglages, le titre de la page nomme déjà le bloc : sa légende ne reste que pour les lecteurs d'écran. */
+  .app-sous-reglage > fieldset:first-child > legend:first-of-type { @apply sr-only; }
+  /* Une page d'information du site ouverte dans les Réglages (questions, conseils, base, à propos) : son chapeau, puis son contenu. */
+  .app-page-info { @apply grid grid-cols-[minmax(0,1fr)] gap-4; }
+  .app-page-info :is(p, li) { @apply text-pretty; }
+  .app-chapo { @apply m-0 text-discret; }
+  .app-page-info > h2 { @apply mt-6 mb-0; }
+  /* La recherche collée reste sous la barre du haut et son fondu, pas dessous. */
+  .app-page-info .lp-faq-champ { top: calc(var(--entete-bas) + 12px); }
+  .app-detail-fiche { @apply pt-2; }
+  .app-envoyer { @apply grid justify-items-start gap-2; }
+  .app-invitation { @apply grid justify-items-center gap-3 text-center; }
+  .app-ligne { @apply flex flex-wrap items-center gap-4; }
+  /* Heures fixes : une puce par heure choisie, son « × » fait 44 px. Arrondi plein dans un arrondi plein : concentrique. */
+  /* Un nombre réglé par « − » et « + » (gélules d'une prise) : la valeur entre deux boutons ronds. */
+  .app-compteur { @apply inline-flex items-center rounded-full border border-trait bg-surface p-0.5; }
+  .app-compteur button { @apply size-11 min-h-11 justify-center rounded-full border-0 bg-transparent p-0 text-texte disabled:text-discret disabled:opacity-50; }
+  .app-compteur output { @apply min-w-[3ch] px-1 text-center font-chiffres text-[1.05rem] font-bold whitespace-nowrap; }
+  /* Dose qui varie à heures fixes : une ligne par heure, son nombre, et « × » pour la retirer. */
+  .app-heures-nombres { @apply m-0 grid list-none rounded-2xl border border-trait bg-surface p-0; }
+  .app-heures-nombres li { @apply flex items-center gap-2 py-1 pr-1 pl-4; }
+  .app-heures-nombres li + li { @apply border-t border-trait; }
+  .app-heures-nombres b { @apply flex-1 font-chiffres text-[1.05rem] tabular-nums; }
+  /* Les nombres alignés d'une ligne à l'autre, « 1 gélule » comme « 2 gélules ». */
+  .app-heures-nombres output { @apply min-w-[6.5rem]; }
+  /* « De [1] à [2] » sur une seule ligne, même à 390 px. */
+  .app-de-a { @apply grid gap-2; }
+  .app-heures-nombres .app-retirer { @apply size-11 min-h-11 justify-center rounded-full border-0 bg-transparent p-0 text-discret; }
+  .app-ligne-nombre { @apply flex basis-full flex-wrap items-center justify-between gap-x-4 gap-y-2 font-bold; }
+  /* « Je l’ai pris » quand la dose varie : un bouton par nombre, côte à côte. */
+  .app-prendre-nombres { @apply grid gap-2; }
+  .app-prendre-nombres > span { @apply text-[0.95rem] font-bold; }
+  .app-prendre-nombres > div { @apply flex flex-wrap gap-4; }
+  .app-puces { @apply m-0 flex list-none flex-wrap gap-3 p-0; }
+  .app-puce { @apply inline-flex items-center rounded-full border border-trait bg-surface pl-4 font-chiffres text-[1.05rem] font-bold; }
+  .app-puce button { @apply size-11 min-h-11 rounded-full border-0 bg-transparent p-0 text-discret; }
+  /* Les champs s'alignent en bas même quand un libellé passe sur deux lignes. */
+  .app-deux-colonnes { @apply grid grid-cols-2 items-end gap-4; }
+  .app-deux-colonnes > * { @apply min-w-0; }
+  .app-deux-colonnes input { @apply w-full min-w-0; }
+
+  .app-bouton:focus-within { @apply outline-3 outline-offset-2 outline-accent; }
+  /* Le bouton principal : le vert vif de la page d'accueil, posé sur son ombre ; il s'y enfonce à l'appui. */
+  .app-principal, .app-prendre { @apply border-[var(--vif)] bg-[var(--vif)] font-bold text-[var(--vif-encre)]; box-shadow: 0 4px 0 var(--vif-ombre); }
+  /* Désactivé : un bouton neutre, sans relief, qu'on ne confond pas avec l'action prête (en sombre surtout). */
+  .app-principal:disabled { @apply border-trait bg-surface text-discret opacity-100; box-shadow: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .app-principal:not(:disabled):active, .app-prendre:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 var(--vif-ombre); }
+  }
+  @media (hover: hover) and (pointer: fine) { .app-principal:not(:disabled):hover { filter: brightness(1.05); } }
+  .app-prendre { @apply min-h-14 flex-[1_1_0] p-4 text-[1.1rem] whitespace-normal text-balance; }
+  .app-prendre.app-bientot { @apply border-attente bg-surface text-texte; box-shadow: none; }
+  .app-prendre.app-arme { @apply border-attente bg-attente-fond text-attente; box-shadow: none; }
+  .app-danger { @apply border-arret text-arret; }
+  .app-zone-suppression { @apply mt-4 grid justify-items-start border-t border-trait pt-5; }
+  .app-discret { @apply text-discret; }
+
+  label .app-aide { @apply text-[0.88rem] font-normal text-discret; }
+  label.app-case { @apply flex min-h-13 cursor-pointer items-center gap-2.5 font-normal; }
+  /* La note d'une case se range sous son libellé, tout contre elle : elle ne se lit pas comme celle de la case suivante. */
+  label.app-case + .app-note { @apply -mt-3! pl-9; }
+
+  .app-journal { @apply m-0 list-none overflow-hidden rounded-[30px] border border-transparent bg-surface p-0; box-shadow: var(--carte-ombre); }
+  /* Une prise : heure, médicament et qui l'a notée, puis « … » (ses actions). Une ligne de 64 px. */
+  .app-journal > li { @apply flex flex-wrap items-center gap-x-3 border-t border-trait py-2 pr-1.5 pl-4; min-height: 64px; }
+  .app-journal > li:first-child { @apply border-t-0; }
+  .app-journal time { @apply min-w-[3.2em] self-start pt-[3px] font-chiffres font-bold tabular-nums; }
+  .app-journal .app-qui { @apply leading-snug; }
+  .app-journal .app-edition-heure { @apply pt-2 pb-3 pr-2.5; }
+  .app-qui { @apply min-w-0 flex-1; }
+  /* Les actions d'une ligne, sous son nom : la plus courante d'abord, toujours dans le même ordre. */
+  .app-journal-actions { @apply flex basis-full flex-wrap gap-4 pl-[calc(3.4em+12px)]; }
+  .app-journal-actions > button { @apply min-h-11 px-3 py-2 text-[0.95rem]; }
+  .app-meta { @apply text-[0.85rem] text-discret; }
+  .app-drapeau { @apply text-[0.85rem] font-bold text-attente; }
+  .app-jour { @apply mx-4 mt-4 mb-2 text-[1.05rem] first-letter:uppercase; }
+  .app-vide { @apply m-0 py-1 text-base text-discret; }
+
+  /* Calendrier (composant Calendrier, react-day-picker) : nos couleurs sur ses variables, cases de 44 px. */
+  .app-calendrier { @apply grid rounded-[30px] border border-transparent bg-surface p-3 tabular-nums; box-shadow: var(--carte-ombre); }
+  .app-periode-resume { @apply text-[0.95rem]; }
+
+  /*
+   * Le scanner (composant Scanner) : la caméra en plein écran, toujours sombre comme un viseur d'appareil photo,
+   * un cadre de visée au centre et tout ce qui se touche en bas, à portée du pouce. Le reste de l'image est voilé.
+   */
+  .app-scanner {
+    @apply fixed inset-0 z-50 grid grid-rows-[auto_1fr_auto] justify-items-center overflow-hidden;
+    background: var(--couleur-nuit-950); color: var(--couleur-blanc); overscroll-behavior: contain; color-scheme: dark;
+    /* Sombre dans les deux thèmes : ses boutons et son anneau de focus prennent les teintes de nuit. */
+    --surface: var(--couleur-nuit-900); --line: var(--couleur-nuit-800); --fg: var(--couleur-nuit-100); --muted: var(--couleur-nuit-300);
+    --accent: var(--couleur-vert-300); --accent-fg: var(--couleur-vert-950);
+    padding: max(12px, env(safe-area-inset-top, 0px)) var(--gouttiere-d) max(16px, env(safe-area-inset-bottom, 0px)) var(--gouttiere-g);
+  }
+  .app-scanner-video { @apply absolute inset-0 size-full object-cover; }
+  .app-scanner-haut { @apply relative z-10 flex w-full max-w-[560px] items-center justify-between gap-3; }
+  .app-scanner-titre { @apply m-0 font-titre text-[1.2rem] font-semibold; text-shadow: 0 1px 6px rgb(0 0 0 / 0.6); }
+  .app-scanner-rond { @apply size-12 min-h-0 rounded-full border-0 p-0; background: rgb(0 0 0 / 0.55); color: var(--couleur-blanc); }
+  .app-scanner-cadre {
+    @apply relative self-center overflow-hidden rounded-[28px];
+    width: min(72vw, 300px); aspect-ratio: 1;
+    border: 4px solid var(--couleur-vif-500);
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55);
+  }
+  /* Un code-barres des anciennes boîtes est long : le cadre d'une boîte est plus large que haut. */
+  .app-scanner-cadre[data-cible="boite"] { width: min(84vw, 380px); aspect-ratio: 4 / 3; }
+  /*
+   * La ligne laser d'un lecteur de caisse : un trait vert lumineux qui balaie le cadre de haut en bas et frémit.
+   * Le calque fait la hauteur du cadre, le trait est en haut : le décaler de 100 % de sa hauteur l'amène en bas
+   * (transform seul, sans recalcul de mise en page). Avec le mouvement réduit, le trait reste immobile au milieu.
+   */
+  .app-scanner-cadre::after {
+    content: ""; position: absolute; inset: 0 7%; pointer-events: none;
+    background: linear-gradient(var(--couleur-vif-400), var(--couleur-vif-400)) top / 100% 3px no-repeat;
+    filter: drop-shadow(0 0 6px var(--couleur-vif-500));
+    transform: translateY(50%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .app-scanner-cadre::after { animation: app-scanner-balaye 1.8s ease-in-out infinite alternate, app-scanner-fremit 120ms steps(2) infinite; }
+    @keyframes app-scanner-balaye { from { transform: translateY(6%); } to { transform: translateY(94%); } }
+    @keyframes app-scanner-fremit { 50% { opacity: 0.7; } }
+  }
+  .app-scanner-bas {
+    @apply relative z-10 grid w-full max-w-[560px] gap-3 rounded-[28px] p-4 text-center text-[1.05rem] leading-snug;
+    background: rgb(0 0 0 / 0.6);
+  }
+  .app-scanner-bas p { @apply m-0; }
+  .app-scanner-aide { color: var(--couleur-nuit-100); font-size: 0.95rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .app-scanner { animation: app-scanner-entree 200ms var(--ease-nette); }
+    @keyframes app-scanner-entree { from { opacity: 0; } }
+  }
+
+  /* Légende des marques du calendrier : une pastille de la même forme que le jour. */
+  .app-legende { @apply inline-block size-3.5 rounded-full align-[-2px]; }
+
+  /* Placé et animé par Sonner (composant Toast) ; on ne dessine que la bulle. Il se centre sur la colonne du contenu, pas sur l'écran (rail). */
+  @media (min-width: 600px) { [data-sonner-toaster][data-x-position="center"] { left: calc(50% + (var(--page-g) - var(--page-d)) / 2) !important; } }
+  .app-toast {
+    @apply flex min-h-14 w-full items-center gap-3 rounded-2xl border border-trait bg-surface py-1.5 pr-1.5 pl-3.5 text-texte;
+    box-shadow: 0 10px 32px var(--ombre);
+  }
+  .app-toast-icone { @apply size-6 flex-none text-ok; }
+  .app-toast-texte { @apply min-w-0 flex-1 text-base leading-snug [overflow-wrap:anywhere]; }
+  .app-toast-annuler { @apply min-h-11 flex-none rounded-xl border-0 bg-transparent px-3.5 font-bold text-accent; }
+  @media (hover: hover) and (pointer: fine) { .app-toast-annuler:hover { @apply bg-ok-fond; } }
+
+  /*
+   * La barre de navigation, un seul composant en deux formes (Réglages, Affichage ; décision 48).
+   * Capsule (par défaut) : flottante, en verre, comme iOS 26 ; sur écran large, un dock vertical sur le côté.
+   * Droite (html[data-barre="droite"]) : d'un bord à l'autre, en bas, puis sur toute la hauteur à gauche.
+   * --toast-bas place le message bref (Sonner) au-dessus de la barre.
+   */
+  /*
+   * Bas de la barre : comme les barres d'iOS 26, elle descend dans la zone de la barre d'accueil au lieu de s'arrêter
+   * au-dessus (sinon une bande vide de 34 px). Capsule à 20 px du bord ; barre droite, 24 px sous ses boutons.
+   */
+  :root {
+    --capsule-bas: max(12px, calc(env(safe-area-inset-bottom, 0px) - 14px));
+    --droite-bas: max(6px, calc(env(safe-area-inset-bottom, 0px) - 10px));
+    --toast-bas: calc(84px + var(--capsule-bas));
+  }
+  :root[data-barre="droite"] { --toast-bas: calc(82px + var(--droite-bas)); }
+  /*
+   * Sur iPhone (Safari et app installée), une barre fixe bouge quand toute la page défile : barre d'adresse qui se replie,
+   * rebond, clavier refermé. Dans l'app, la fenêtre ne défile donc plus : c'est le corps qui défile, sous une barre immobile.
+   */
+  html:has(.app-onglets) { height: 100%; overflow: hidden; }
+  body:has(.app-onglets) { height: 100%; box-sizing: border-box; overflow-y: auto; overscroll-behavior-y: none; }
+  body:has(.app-onglets) { padding-bottom: calc(100px + var(--capsule-bas)); }
+  /*
+   * Mesures de la barre d'onglets d'iOS 26 et 27 (relevées dans Konsta UI 5, MIT ; décision 76) : la pastille de
+   * l'onglet actif est en retrait de 4 px du bord de la barre, et ses arrondis sont concentriques (rayon de la barre
+   * moins 4). Chaque onglet prend la largeur de son libellé, plus une même part de la place qui reste : le libellé
+   * le plus long garde de l'air des deux côtés de la pastille, et ne passe jamais à la ligne.
+   */
+  .app-onglets {
+    @apply fixed z-10 mx-auto grid max-w-[520px] grid-cols-[repeat(4,auto)] rounded-full p-1;
+    left: 12px; right: 12px; bottom: var(--capsule-bas);
+    background: var(--verre); border: 1px solid var(--verre-bord);
+    -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
+    box-shadow: 0 12px 34px var(--ombre);
+  }
+  .app-onglets button {
+    @apply relative isolate min-h-14 flex-col items-center justify-center gap-1 rounded-full border-0 bg-transparent px-2.5 py-0 text-xs leading-[1.15] font-bold whitespace-nowrap text-texte shadow-none;
+  }
+  .app-onglets button[aria-current="page"] { color: var(--choisi-encre); }
+  /* Comme sur iOS, seul le fond répond au toucher : l'icône et le libellé ne rétrécissent pas sous la pastille qui arrive. */
+  .app-onglets button:not(:disabled):active { transform: none; filter: none; }
+  .app-onglets button:not([aria-current]):active { background: color-mix(in oklab, var(--fg) 6%, transparent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .app-onglets button { transition: color 200ms ease-out, background-color 200ms ease-out; }
+  }
+  /* L'arrondi de la pastille est donné par BarreNavigation (style), pour rester rond pendant qu'elle glisse. */
+  .app-onglet-pastille { @apply absolute inset-0 -z-10; background: var(--choisi-fond); }
+  .app-onglets svg { @apply size-6 shrink-0; }
+  /* Écran très étroit (320 px) : 4 px de bord en moins de chaque côté, et des libellés d'un point plus petits. */
+  @media (max-width: 359px) {
+    .app-onglets { left: 8px; right: 8px; }
+    .app-onglets button { @apply px-2 text-[0.6875rem]; }
+  }
+  :root[data-barre="droite"] body:has(.app-onglets) { padding-bottom: calc(98px + var(--droite-bas)); }
+  :root[data-barre="droite"] .app-onglets {
+    @apply inset-x-0 bottom-0 m-0 max-w-none rounded-none border-0 border-t border-trait bg-surface;
+    padding: 8px max(8px, env(safe-area-inset-right, 0px)) var(--droite-bas) max(8px, env(safe-area-inset-left, 0px));
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: 0 -6px 24px var(--ombre);
+  }
+  :root[data-barre="droite"] .app-onglets button { @apply rounded-2xl; }
+  /* Transparence réduite demandée par le téléphone : un fond plein. */
+  @media (prefers-reduced-transparency: reduce) {
+    .app-onglets { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  /*
+   * Écran large (iPhone en paysage, pliant ouvert, tablette, ordinateur) : la barre devient un rail vertical,
+   * à gauche ou à droite (Réglages, Affichage ; html[data-cote="droite"]). Le rail commence sous l'en-tête,
+   * qui garde toute la largeur du haut (sinon iOS y laisse son flou, qui mange les touchers), et le contenu
+   * se décale de sa place (--page-g ou --page-d) pour ne jamais passer dessous. Peu de hauteur : il se resserre,
+   * et défile au besoin. Rail de 120 px : « Mes rappels » garde 18 px de chaque côté dans sa pastille.
+   */
+  @media (min-width: 600px) {
+    :root { --toast-bas: 24px; }
+    body:has(.app-onglets) { padding-bottom: 32px; --page-g: calc(156px + env(safe-area-inset-left, 0px)); }
+    :root[data-cote="droite"] body:has(.app-onglets) { --page-g: var(--gouttiere-g); --page-d: calc(156px + env(safe-area-inset-right, 0px)); }
+    .app-onglets {
+      @apply right-auto bottom-auto m-0 w-30 max-w-none grid-cols-1 content-start gap-1 overflow-y-auto overscroll-contain rounded-[32px] p-1;
+      left: calc(16px + env(safe-area-inset-left, 0px));
+      top: calc((100dvh + var(--entete-bas)) / 2); transform: translateY(-50%);
+      max-height: calc(100dvh - var(--entete-bas) - 12px - env(safe-area-inset-bottom, 0px));
+    }
+    :root[data-cote="droite"] .app-onglets { left: auto; right: calc(16px + env(safe-area-inset-right, 0px)); }
+    .app-onglets button { @apply min-h-17 rounded-[28px] text-[0.8125rem]; } /* 32 − 4 = 28 */
+    :root[data-barre="droite"] body:has(.app-onglets) { --page-g: calc(144px + env(safe-area-inset-left, 0px)); }
+    :root[data-barre="droite"][data-cote="droite"] body:has(.app-onglets) { --page-g: var(--gouttiere-g); --page-d: calc(144px + env(safe-area-inset-right, 0px)); }
+    :root[data-barre="droite"] .app-onglets {
+      @apply right-auto bottom-0 left-0 max-h-none w-auto rounded-none border-t-0 border-r border-trait;
+      top: var(--entete-bas); transform: none;
+      padding: 16px 8px max(16px, env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+      grid-template-columns: 104px;
+      box-shadow: 6px 0 24px var(--ombre);
+    }
+    :root[data-barre="droite"][data-cote="droite"] .app-onglets {
+      @apply right-0 left-auto border-r-0 border-l;
+      padding: 16px calc(8px + env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) 8px;
+      box-shadow: -6px 0 24px var(--ombre);
+    }
+    :root[data-barre="droite"] .app-onglets button { @apply rounded-2xl; }
+  }
+  /* Écran large mais bas (téléphone en paysage) : un rail resserré, qui tient sous l'en-tête. */
+  @media (min-width: 600px) and (max-height: 520px) {
+    .app-onglets button { @apply min-h-14 gap-0.5 text-xs; }
+    .app-onglets svg { @apply size-5; }
+  }
+
+  .app-pied { @apply border-t border-trait pt-3 text-base text-discret; }
+  .app-pied p { @apply max-w-[36em]; }
+  .app-pied strong { @apply text-texte; }
+  /* Une liste de fiches : la même que celle des Réglages (carte, lignes de 64 px, trait décalé, chevron). */
+  .app-liste-choix { @apply m-0 list-none overflow-hidden rounded-[30px] bg-surface p-0; box-shadow: var(--carte-ombre); }
+  .app-liste-choix li { @apply relative; }
+  .app-liste-choix li + li::before { content: ""; @apply absolute top-0 right-0 left-4 border-t border-trait; }
+  .app-liste-choix button { @apply min-h-16 w-full justify-start gap-3 rounded-none border-0 bg-transparent py-2.5 pr-3 pl-4 text-left font-normal whitespace-normal shadow-none; }
+  .app-liste-choix button:active { background: color-mix(in oklch, var(--fg) 8%, transparent); transform: none; }
+  .app-liste-choix button:focus-visible { @apply -outline-offset-4; }
+  /* Les suggestions s'ouvrent collées sous le champ qui les cherche. */
+  .app-trouves { @apply mt-1.5 rounded-[10px] bg-surface; box-shadow: var(--carte-ombre); }
+  .app-trouves button { @apply min-h-14 py-2.5; }
+  /* « ou » entre deux façons de faire, posé sur un trait. */
+  /* Le champ qui cherche remonte sous la barre du haut : ses suggestions restent au-dessus de la barre du bas. */
+  .app-champ-cherche { scroll-margin-top: calc(var(--entete-bas) + 12px); }
+  .app-ou { @apply m-0 flex items-center gap-3 text-[0.92rem] text-discret; }
+  .app-ou::before, .app-ou::after { @apply h-px flex-1 bg-trait; content: ""; }
+  /* Le médicament choisi dans la base : son nom, sa forme, et de quoi changer. */
+  .app-medicament-choisi { @apply flex items-center justify-between gap-3 rounded-[26px] border-2 border-accent bg-ok-fond px-3.5 py-3; }
+  .app-source { @apply grid gap-0.5 border-t border-trait pt-3; }
+  .app-etapes { @apply m-0 grid list-decimal gap-2 pl-[1.4em]; }
+  .app-points-cles { @apply m-0 grid list-disc gap-1.5 pl-[1.2em] marker:text-accent; }
+  .app-code { @apply text-center font-chiffres text-[2rem] font-bold tracking-[0.08em]; }
+  details.app-repli { @apply rounded-2xl border border-transparent bg-surface px-4 py-3; box-shadow: var(--carte-ombre); }
+  details.app-repli summary { @apply flex min-h-11 cursor-pointer items-center font-bold; }
+  details.app-termines[open] > summary { @apply mb-2; }
+
+  /* Questions de Mémé : gros boutons de choix. */
+  .app-choix { @apply grid gap-3; }
+  .app-choix button { @apply justify-start text-left text-[1.05rem]; }
+  .app-choix button.app-choisi { @apply border-2 border-accent bg-ok-fond font-bold; }
+  /* Trois choix courts côte à côte (jour d'une prise) : centrés, sans coche, pour tenir à 390 px ; le fond et le bord disent le choix. */
+  .app-choix.grid-cols-3 { @apply gap-2; }
+  .app-choix.grid-cols-3 button { @apply justify-center px-2 text-center text-base font-normal; }
+  .app-choix.grid-cols-3 button.app-choisi { @apply font-bold; }
+  .app-choix.grid-cols-3 .app-coche { @apply hidden; }
+  /* Trop étroit pour trois (360 px, texte agrandi) : les choix passent l'un sous l'autre, avec leur coche. */
+  .app-jour-heure { @apply grid gap-4; container-type: inline-size; }
+  @container (max-width: 20.5rem) {
+    /* `grid-cols-3` est une classe utilitaire, plus forte que ce calque : `!` la remplace. */
+    .app-choix.grid-cols-3 { @apply grid-cols-1!; }
+    .app-choix.grid-cols-3 button { @apply justify-start text-left; }
+    .app-choix.grid-cols-3 .app-coche { @apply block; }
+  }
+  /* Bouton dans un bandeau : arrondi concentrique, 12 − 6 (marge) ≈ 6. */
+  .app-jour-heure .app-bandeau button { @apply rounded-md; }
+  .app-sous-onglet[data-active] { @apply font-bold; background: var(--choisi-fond); color: var(--choisi-encre); }
+  /*
+   * Sous-onglets (composant SousOnglets) : un vrai sélecteur segmenté, un seul rail avec le segment choisi dedans,
+   * pour ne pas les confondre avec des boutons. Arrondi concentrique : 16 − 4 (marge) = 12.
+   */
+  .app-sous-onglets { @apply grid grid-cols-[minmax(0,1fr)] gap-3; }
+  /* Tous les panneaux dans la même case : le plus haut donne la hauteur, le pied de page ne saute pas. */
+  .app-sous-onglets-panneau { @apply col-start-1 row-start-2 min-w-0; }
+  .app-sous-onglets-liste { @apply grid gap-1 rounded-2xl border border-trait bg-surface p-1; }
+  .app-sous-onglet { @apply min-h-11 rounded-xl border-0 bg-transparent px-2 text-[0.95rem] text-discret shadow-none; }
+
+  /* Premier lancement : progression, une étape à la fois, cartes à accepter. */
+  .app-progression { @apply grid gap-1.5; }
+  .app-progression-texte { @apply flex flex-wrap justify-between gap-x-3 text-[0.9rem] text-discret; }
+  .app-progression-piste { @apply h-2.5 overflow-hidden rounded-full bg-ok-fond; }
+  .app-progression-barre { @apply h-full origin-left rounded-full bg-[var(--vif)]; }
+  .app-scene-etapes { @apply relative; }
+  .app-accord-icone { @apply grid size-14 place-items-center rounded-2xl bg-ok-fond text-accent; }
+  .app-accord-icone svg { @apply size-7; }
+  .app-urgence { @apply flex items-start gap-3 rounded-xl border-2 border-arret bg-arret-fond px-3.5 py-3 text-texte; }
+  .app-urgence strong { @apply text-arret; }
+  .app-icone-ligne { @apply mt-0.5 size-6 flex-none; }
+  .app-lignes-icone { @apply m-0 grid list-none gap-2.5; }
+  .app-lignes-icone > li { @apply flex items-start gap-3; }
+  ul.app-lignes-icone.app-bandeau { @apply px-3.5 py-3; }
+  .app-recap { @apply m-0 grid list-none overflow-hidden rounded-2xl border border-trait bg-surface p-0; }
+  .app-recap > li { @apply flex min-h-12 items-center gap-3 border-t border-trait px-4 py-2.5 font-bold; }
+  .app-recap > li:first-child { @apply border-t-0; }
+  .app-recap .app-icone-ligne { @apply mt-0; }
+  label.app-case.app-case-accord { @apply items-start rounded-2xl border-2 border-trait bg-surface p-4; }
+  label.app-case.app-case-accord:has(input:checked) { @apply border-accent bg-ok-fond; }
+  label.app-case.app-case-accord input { @apply mt-0.5; }
+
+  /* Replis à titre illustré (Confidentialité) : icône, texte, chevron qui pivote. */
+  details.app-repli summary.app-titre-repli { @apply gap-3; list-style: none; }
+  details.app-repli summary.app-titre-repli::-webkit-details-marker { display: none; }
+  details[open] > summary .app-chevron { @apply rotate-180; }
+  .app-rubrique { @apply mt-2 mb-0 flex items-center gap-3 text-[1.05rem]; }
+  /* Textes légaux (limites, confidentialité) : lignes de 65 caractères au plus, sans mot seul en fin de paragraphe. */
+  .app-texte-legal :is(p, li > span) { @apply max-w-[65ch] text-pretty; }
+  /* Ce qui se propose à ajouter, sous ce que la personne a déjà : un trait et de l'air les séparent. */
+  .app-suggestions { @apply mt-4 grid gap-3 border-t border-trait pt-6; }
+  .app-ajout-suivi { @apply mt-6 grid gap-2; }
+  .app-ajout-suivi .app-bouton { @apply justify-start text-left; }
+
+  .app-bandeau.app-reussite { @apply flex items-center gap-2.5 border-ok bg-ok-fond font-bold text-ok; }
+  .app-adresse { @apply m-0 rounded-xl bg-ok-fond px-4 py-3 text-center font-chiffres text-[1.5rem] font-bold break-all text-texte; }
+  .app-qr { @apply block size-[220px] justify-self-center rounded-xl border border-trait; }
+
+  /* Mise en route de l'écran du jour. */
+  .app-etapes-route { @apply m-0 grid list-none gap-1 p-0; }
+  .app-etapes-route > li { @apply flex min-h-14 items-center gap-3 border-t border-trait pt-2; }
+  .app-etapes-route > li:first-child { @apply border-t-0 pt-0; }
+  .app-etapes-route > li.app-fait { @apply text-discret; }
+  .app-pastille-route { @apply grid size-10 flex-none place-items-center rounded-full border-2 border-trait text-discret; }
+  .app-pastille-route svg { @apply size-5; }
+  .app-fait .app-pastille-route { @apply border-accent bg-accent text-sur-accent; }
+}
+
+/* Pages publiques : leurs styles vivent dans src/components/public/public.css. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-carte, .app-pastille { transition: border-color 200ms ease, background-color 200ms ease; }
+  .app-chevron { transition: rotate 200ms var(--ease-nette); }
+}
+
+@media print {
+  body { padding: 0; font-size: 12pt; background: white; color: black; }
+  html:has(.app-onglets), body:has(.app-onglets) { height: auto; overflow: visible; }
+  .app-onglets, [data-sonner-toaster], .app-sans-impression, button { display: none !important; }
+  .app-journal, .app-carte { border-color: gray; }
+}
+
+/* Calendrier : hors des couches, pour passer devant la feuille de react-day-picker (non rangée en couche). */
+.app-calendrier .rdp-root {
+  --rdp-accent-color: var(--color-accent);
+  --rdp-accent-background-color: var(--color-ok-fond);
+  --rdp-day-height: 44px;
+  --rdp-day-width: auto;
+  --rdp-day_button-height: 44px;
+  --rdp-day_button-width: 100%;
+  --rdp-range_start-color: var(--color-sur-accent);
+  --rdp-range_end-color: var(--color-sur-accent);
+  --rdp-today-color: currentColor;
+  --rdp-nav_button-height: 44px;
+  --rdp-nav_button-width: 44px;
+  --rdp-outside-opacity: 0.5;
+}
+/* La grille prend toute la largeur de sa carte : jamais un cadre à moitié vide sur grand écran. */
+.app-calendrier :is(.rdp-root, .rdp-months, .rdp-month, .rdp-month_grid) { @apply w-full max-w-none; }
+.app-calendrier .rdp-day { @apply text-center; }
+/* Une case de 44 px, qui se resserre plutôt que de pousser la carte hors de l'écran (fiche, 390 px). */
+.app-calendrier .rdp-day_button { @apply mx-auto min-h-0 max-w-11 rounded-[15px] p-0 font-chiffres text-[0.95rem]; } /* 30 − 15 : concentrique au coin de la carte */
+.app-calendrier .rdp-button_previous, .app-calendrier .rdp-button_next { @apply min-h-11 border-0 bg-transparent p-0; }
+.app-calendrier .rdp-caption_label { @apply font-bold capitalize; }
+.app-calendrier .rdp-today:not(.rdp-range_start, .rdp-range_end) .rdp-day_button { @apply font-bold underline decoration-2 underline-offset-4; }
+.app-jour-regles .rdp-day_button, .app-legende.app-jour-regles { @apply bg-arret-fond font-bold text-arret; }
+.app-jour-estime .rdp-day_button, .app-legende.app-jour-estime { @apply border-2 border-dashed border-arret; }
+/* Prise notée : une pastille verte cerclée, visible d'un coup d'œil (un point seul se voyait mal). */
+.app-jour-prise .rdp-day_button { @apply font-bold; box-shadow: inset 0 0 0 2px var(--color-accent); }
+.app-jour-prise:not(.app-jour-regles) .rdp-day_button { @apply bg-ok-fond; }
+.app-legende.app-jour-prise { @apply bg-ok-fond; box-shadow: inset 0 0 0 2px var(--color-accent); }
+.app-jour-note .rdp-day_button { @apply underline decoration-dotted decoration-2 underline-offset-4; }
+.app-legende.app-jour-note { @apply border-b-2 border-dotted border-texte rounded-none; }
+/* Le jour choisi (début ou fin de période) est toujours plein : fond accent, chiffre sur-accent,
+   même s'il porte une prise ou des règles. Un fond pâle sous un chiffre clair ne se lisait pas. */
+.app-calendrier .rdp-day:is(.rdp-range_start, .rdp-range_end) .rdp-day_button { @apply border-accent bg-accent text-sur-accent; box-shadow: none; }
+/* Un jour du mois voisin qui fait partie de la période reste lisible. */
+.app-calendrier .rdp-outside:is(.rdp-range_start, .rdp-range_middle, .rdp-range_end) { opacity: 1; }
+/* La bulle de Mémé : une pointe en bas à gauche, tournée vers son visage. */
+@layer components {
+  .app-bulle::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    bottom: 0;
+    width: 12px;
+    height: 16px;
+    background: inherit;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+}
+
+/* Personnes suivies : pastille, sélecteur (Base UI Menu) et liste dans Réglages. */
+@layer components {
+  .app-formulaire { @apply grid gap-3; }
+  .app-pastille-personne {
+    @apply grid size-8 flex-none place-items-center rounded-full bg-ok-fond text-[0.95rem] font-bold text-ok;
+  }
+  .app-selecteur-personne { @apply h-11 min-h-11 min-w-0 max-w-[60%] gap-2 rounded-full py-0 pr-3.5 pl-0; }
+  /* La pastille remplit le bout arrondi du sélecteur : un cercle concentrique à la capsule. */
+  .app-selecteur-personne .app-pastille-personne { @apply -my-px -ml-px size-11 text-[1.05rem]; }
+  .app-selecteur-personne:focus-visible { @apply outline-offset-4; }
+  .app-selecteur-nom { @apply min-w-0 truncate font-bold; }
+  .app-menu-position { @apply z-40 outline-none; }
+  .app-menu {
+    @apply grid min-w-[220px] max-w-[min(320px,calc(100vw-32px))] gap-0.5 rounded-2xl border border-trait bg-surface p-1.5 text-texte outline-none;
+    box-shadow: 0 10px 32px var(--ombre);
+    transform-origin: var(--transform-origin);
+  }
+  .app-menu-choix {
+    @apply flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl px-2.5 outline-none select-none;
+  }
+  .app-menu-choix[data-highlighted] { @apply bg-ok-fond; }
+  .app-menu-libelle { @apply min-w-0 flex-1 truncate; }
+  .app-menu-coche { @apply flex text-accent; }
+  .app-menu-separateur { @apply mx-1 my-1 h-px bg-trait; }
+  .app-menu-danger { @apply text-arret; }
+  .app-menu-danger[data-highlighted] { @apply bg-arret-fond; }
+  /* Un bouton fait d'une icône seule (« … » d'une ligne, crayon et pause d'une carte) : une cible ronde de 44 px,
+     sans cadre, qui ne pèse pas sur ce qu'elle accompagne ; teintée quand son menu est ouvert ou son état actif. */
+  .app-bouton-rond { @apply size-11 min-h-11 flex-none justify-center rounded-full border-0 bg-transparent p-0 text-discret; }
+  .app-bouton-rond[data-popup-open], .app-bouton-rond.app-actif { @apply bg-ok-fond text-accent; }
+  /* Une barre d'outils au-dessus d'une liste : le filtre garde la place de son texte, l'action se range à droite
+     (dessous sur un téléphone étroit). */
+  .app-outils { @apply flex flex-wrap items-center gap-3; }
+  .app-outils > label { @apply min-w-0 flex-[1_1_13.5rem]; }
+  .app-outils .app-menu-bouton { @apply gap-2 px-6; }
+  @media (prefers-reduced-motion: no-preference) {
+    .app-menu { transition: transform 160ms var(--ease-nette), opacity 120ms ease; }
+    .app-menu[data-starting-style], .app-menu[data-ending-style] { transform: scale(0.96); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .app-menu { transition: opacity 120ms ease; }
+    .app-menu[data-starting-style], .app-menu[data-ending-style] { opacity: 0; }
+  }
+  /* Les téléphones liés (Synchro) : la même carte que les listes, chaque ligne porte son état et ses actions. */
+  .app-personnes:not(.app-reglages-liste) { @apply m-0 grid list-none gap-0 overflow-hidden rounded-[30px] bg-surface p-0; box-shadow: var(--carte-ombre); }
+  .app-personnes:not(.app-reglages-liste) > li { @apply flex flex-wrap items-center gap-3 border-t border-trait px-4 py-3; }
+  .app-personnes:not(.app-reglages-liste) > li:first-child { @apply border-t-0; }
+  .app-personne-qui { @apply min-w-[10rem] flex-1; }
+  /* Trop serrés à côté du prénom, les boutons passent dessous, à droite. */
+  .app-personne-actions { @apply ml-auto flex flex-wrap gap-4; }
+  /* La question de suppression prend toute la ligne, sous le nom. */
+  .app-personne-actions:has(.app-bandeau) { @apply ml-0 basis-full; }
+  .app-personne-nom { @apply font-bold [overflow-wrap:anywhere]; }
+  .app-partage-personnes { @apply grid gap-1; }
+}
+
+/* Page des statistiques (éditeur) */
+@layer components {
+  .app-stats-table th, .app-stats-table td { @apply border-b border-trait px-2 py-1.5 text-right font-normal whitespace-nowrap; }
+  .app-stats-table thead th { @apply align-bottom text-[0.85rem] whitespace-normal text-discret; }
+  .app-stats-table th[scope="row"] { @apply text-left font-chiffres; }
+  .app-stats-table td { @apply font-chiffres tabular-nums; }
+}
+
+/* Tuto d'installation animé (composant TutoInstallation, décision 51) : le téléphone de l'accueil, son écran dessiné à 300 × 440. */
+@layer components {
+  .app-tuto { display: grid; justify-items: center; gap: 20px; }
+  .app-tuto-tel { --n: 230; --rapport: auto; padding-bottom: calc(var(--l) * 0.05); }
+  .app-tuto-ecran {
+    position: relative; height: 440px; margin: -12px -6px 0; overflow: hidden; border-radius: 0 0 26px 26px;
+    background: var(--couleur-papier-200); color: var(--couleur-encre-900); font: 400 15px/1.3 var(--police-texte);
+  }
+  .app-tuto-ecran svg { width: 22px; height: 22px; flex: none; }
+  .app-tuto-ecran [data-vise] { color: var(--couleur-vif-ombre); }
+  /* La page de Mémédoc, en petit */
+  .app-tuto-page { display: grid; gap: 10px; justify-items: start; margin: 14px; padding: 18px; border-radius: 22px; background: var(--couleur-soleil-100); }
+  .app-tuto-ecran[data-systeme="android"] .app-tuto-page { margin-top: 64px; }
+  .app-tuto-page b { font: 600 24px/1.1 var(--police-titre); }
+  .app-tuto-page i { display: block; width: 100%; height: 10px; border-radius: 5px; background: rgb(0 0 0 / 0.08); }
+  .app-tuto-page i:nth-of-type(2) { width: 80%; } .app-tuto-page i:nth-of-type(3) { width: 55%; }
+  .app-tuto-bouton { margin-top: 4px; padding: 10px 16px; border-radius: 10px; background: var(--couleur-vif-500); color: var(--couleur-vif-encre); box-shadow: 0 3px 0 var(--couleur-vif-ombre); font-weight: 700; }
+  /* Safari (iPhone) : l'adresse et les outils en bas ; Chrome (Android) : la barre en haut */
+  .app-tuto-safari { position: absolute; inset: auto 10px 10px; display: grid; gap: 8px; padding: 10px; border-radius: 26px; background: rgb(255 255 255 / 0.92); box-shadow: 0 6px 20px rgb(0 0 0 / 0.14); }
+  .app-tuto-adresse { padding: 8px 14px; border-radius: 999px; background: rgb(0 0 0 / 0.06); text-align: center; font-weight: 700; }
+  .app-tuto-outils { display: flex; justify-content: space-around; color: #2563eb; }
+  /* Safari compact d'iOS 26 : retour, ≡ et adresse dans une pastille, onglets. */
+  .app-tuto-safari-compact { position: absolute; inset: auto 10px 12px; display: flex; align-items: center; gap: 8px; }
+  .app-tuto-safari-compact > span { background: rgb(255 255 255 / 0.92); box-shadow: 0 6px 20px rgb(0 0 0 / 0.14); }
+  .app-tuto-rond { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; }
+  .app-tuto-safari-compact .app-tuto-adresse { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; padding: 4px 10px 4px 4px; background: rgb(255 255 255 / 0.92); }
+  .app-tuto-safari-compact .app-tuto-adresse svg { width: 18px; height: 18px; }
+  .app-tuto-menu-page { position: absolute; left: 10px; bottom: 66px; width: 232px; display: grid; gap: 2px; padding: 8px; border-radius: 22px; background: #f2f2f6; box-shadow: 0 12px 30px rgb(0 0 0 / 0.22); transform-origin: bottom left; }
+  .app-tuto-menu-page .app-tuto-ligne { flex-direction: row; justify-content: flex-start; }
+  .app-tuto-interrupteur { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-radius: 14px; background: var(--couleur-blanc); }
+  .app-tuto-interrupteur i { position: relative; width: 44px; height: 26px; border-radius: 999px; background: #34c759; }
+  .app-tuto-interrupteur i::after { content: ""; position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--couleur-blanc); box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
+  .app-tuto-chrome { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 14px; background: var(--couleur-blanc); box-shadow: 0 1px 0 rgb(0 0 0 / 0.08); }
+  .app-tuto-chrome .app-tuto-adresse { flex: 1; text-align: left; }
+  /* Feuille de partage, menu et fenêtres */
+  .app-tuto-feuille { position: absolute; inset: auto 0 0; display: grid; gap: 4px; padding: 14px 12px 18px; border-radius: 26px 26px 0 0; background: #f2f2f6; box-shadow: 0 -10px 30px rgb(0 0 0 / 0.18); }
+  .app-tuto-feuille-haut { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; padding: 4px 6px 10px; }
+  .app-tuto-feuille-haut img { grid-row: span 2; border-radius: 9px; }
+  .app-tuto-feuille-haut small { color: var(--couleur-encre-600); }
+  .app-tuto-ligne { display: flex; align-items: center; justify-content: space-between; flex-direction: row-reverse; gap: 10px; padding: 11px 14px; border-radius: 12px; background: var(--couleur-blanc); }
+  .app-tuto-ligne[data-vise] { background: var(--couleur-soleil-400); color: var(--couleur-encre-900); font-weight: 700; }
+  .app-tuto-ligne[data-vise] svg { color: var(--couleur-encre-900); }
+  .app-tuto-menu { position: absolute; top: 8px; right: 8px; width: 252px; display: grid; gap: 2px; padding: 8px; border-radius: 18px; background: var(--couleur-blanc); box-shadow: 0 12px 30px rgb(0 0 0 / 0.22); transform-origin: top right; }
+  .app-tuto-menu .app-tuto-ligne { flex-direction: row; justify-content: flex-start; }
+  .app-tuto-fenetre-ios { position: absolute; inset: 0; display: grid; align-content: start; gap: 16px; padding: 14px; background: #f2f2f6; }
+  /* Le clavier qui s'ouvre sur le nom, comme sur l'iPhone */
+  .app-tuto-clavier { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px 5px; padding: 12px 6px 22px; background: #d4d6dc; }
+  .app-tuto-clavier i { height: 34px; border-radius: 6px; background: var(--couleur-blanc); box-shadow: 0 1px 0 rgb(0 0 0 / 0.25); }
+  .app-tuto-clavier i:nth-child(n + 20) { grid-column: span 1; }
+  .app-tuto-clavier i:last-child { grid-column: 3 / span 6; }
+  .app-tuto-barre { display: flex; align-items: center; justify-content: space-between; }
+  .app-tuto-barre small, .app-tuto-actions small { color: #2563eb; font-size: 15px; }
+  .app-tuto-barre strong, .app-tuto-actions strong { padding: 6px 12px; border-radius: 999px; background: var(--couleur-soleil-400); color: var(--couleur-encre-900); }
+  .app-tuto-carte-app { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--couleur-blanc); }
+  .app-tuto-carte-app img { border-radius: 12px; }
+  .app-tuto-carte-app span { display: grid; }
+  .app-tuto-carte-app small { color: var(--couleur-encre-600); }
+  .app-tuto-fenetre-android { position: absolute; top: 120px; left: 18px; right: 18px; display: grid; gap: 14px; padding: 20px; border-radius: 26px; background: var(--couleur-blanc); box-shadow: 0 20px 50px rgb(0 0 0 / 0.3); }
+  .app-tuto-fenetre-android > b { font: 600 20px/1.2 var(--police-titre); }
+  .app-tuto-fenetre-android .app-tuto-carte-app { padding: 0; }
+  .app-tuto-actions { display: flex; justify-content: flex-end; align-items: center; gap: 18px; }
+  /* L'écran d'accueil du téléphone */
+  .app-tuto-apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 16px; padding: 30px 18px; height: 100%; background: linear-gradient(160deg, var(--couleur-soleil-100), var(--couleur-corail-100)); }
+  .app-tuto-apps i { aspect-ratio: 1; border-radius: 24%; background: rgb(255 255 255 / 0.65); }
+  .app-tuto-icone { display: grid; justify-items: center; gap: 4px; }
+  .app-tuto-icone img { width: 100%; height: auto; border-radius: 24%; box-shadow: 0 0 0 4px var(--couleur-soleil-400); }
+  .app-tuto-icone small { font-size: 12px; font-weight: 700; }
+  /* Le doigt */
+  .app-tuto-doigt { position: absolute; z-index: 5; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgb(255 216 77 / 0.25); box-shadow: 0 0 0 3px var(--couleur-soleil-400), 0 4px 12px rgb(0 0 0 / 0.2); pointer-events: none; }
+  .app-tuto-doigt i { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--couleur-soleil-400); }
+  /* Les étapes en mots : l'étape montrée est mise en avant */
+  .app-tuto-texte { display: grid; gap: 12px; width: 100%; }
+  .app-tuto-etapes { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .app-tuto-etapes button { width: 100%; justify-content: flex-start; gap: 12px; text-align: left; border-color: transparent; background: transparent; padding: 10px 12px; font-size: 1rem; line-height: 1.4; color: var(--muted); }
+  .app-tuto-etapes li[aria-current] button { background: var(--surface); color: var(--fg); box-shadow: var(--carte-ombre); }
+  .app-tuto-numero { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); font: 600 16px/1 var(--police-rigolo); }
+  .app-tuto-etapes li[aria-current] .app-tuto-numero { background: var(--vif); color: var(--vif-encre); }
+  .app-tuto-commandes { display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .app-tuto-commandes button { min-height: 44px; min-width: 44px; padding: 0; border-radius: 50%; }
+  .app-tuto-compte { font: 600 15px/1 var(--police-rigolo); color: var(--muted); font-variant-numeric: tabular-nums; }
+  @media (min-width: 600px) {
+    .app-tuto { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 24px; }
+  }
+}
+@layer components {
+  .app-tuto-outils span[data-cible="partager"], .app-tuto-safari-compact span[data-cible="menu"] { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; }
+  .app-tuto-outils span[data-cible="partager"][data-vise], .app-tuto-safari-compact span[data-cible="menu"][data-vise] { background: var(--couleur-soleil-400); color: var(--couleur-encre-900); }
+}
+
+/* Le panneau d'onglet fermé garde sa place, invisible. Le preflight de Tailwind cache [hidden] en !important dans la
+   couche base : seule une règle plus précise de cette même couche passe devant. */
+@layer base {
+  .app-sous-onglets-panneau[hidden] { display: block !important; visibility: hidden; }
+}

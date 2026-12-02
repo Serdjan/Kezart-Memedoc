@@ -1,0 +1,465 @@
+@reference "../../app/globals.css";
+
+/*
+ * Pages publiques de Mémédoc (accueil, questions fréquentes, conseils, à propos, confidentialité, mentions).
+ * Concept « L'heure de Mémé », version « bonne humeur » : la cuisine de Mémé, le soleil, le corail de ses joues, le vert vif de ses lunettes.
+ * Les valeurs viennent de jetons.css ; chaque élément n'a qu'une classe, la même sur toutes les pages.
+ */
+
+@layer components {
+  body:has(.lp-page) { padding: 0; background: var(--fond); color: var(--texte); font: 400 var(--taille-texte)/var(--interligne-texte) var(--police-texte); }
+
+  /* Lien d'évitement : invisible jusqu'au premier Tab */
+  .lp-evitement {
+    position: absolute; z-index: 10; top: 8px; left: 8px; padding: 12px 28px; border-radius: var(--rayon-12);
+    background: var(--surface); color: var(--texte); font-weight: 700; translate: 0 -200%;
+  }
+  .lp-evitement:focus-visible { translate: 0 0; }
+
+  .lp-page { display: flex; flex-direction: column; min-height: 100dvh; }
+  .lp-page-accueil { overflow-x: clip; } /* le ruban de biais dépasse un peu des bords */
+  /* Les titres de la page, pas ceux de l'app montrée dans les téléphones */
+  .lp-page :where(h1, h2, h3):not(.lp-tel *) { margin: 0; font-family: var(--police-titre); font-weight: var(--graisse-titre); letter-spacing: var(--approche-titre); text-wrap: balance; color: inherit; }
+  .lp-page h1:not(.lp-tel *) { font-size: var(--taille-affiche); line-height: 1.02; }
+  .lp-page h2:not(.lp-tel *) { font-size: var(--taille-titre); line-height: 1.08; }
+  .lp-page h3:not(.lp-tel *) { font-size: var(--taille-sous-titre); line-height: 1.2; }
+  .lp-page p { max-width: var(--texte-largeur); text-wrap: pretty; }
+  .lp-cadre { width: 100%; max-width: 1264px; margin-inline: auto; padding-inline: max(20px, env(safe-area-inset-left, 0px)); }
+  .lp-cadre > * { min-width: 0; }
+  @media (min-width: 900px) { .lp-cadre { padding-inline: 32px; } }
+
+  /* En-tête */
+  .lp-entete { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-16); min-height: 72px; }
+  .lp-marque { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 19px; font-weight: 700; color: var(--texte); text-decoration: none; }
+  .lp-marque img { border-radius: 8px; }
+  .lp-entete-liens { display: flex; align-items: center; gap: var(--espace-24); }
+  /* Sous 400 px, la marque, le thème et « Installer » tiennent sur une ligne en gardant 16 px entre eux. */
+  @media (max-width: 399px) { .lp-entete-liens { gap: var(--espace-16); } .lp-marque { gap: 8px; } }
+  .lp-lien.lp-lien-discret { display: none; }
+  .lp-lien.lp-lien-discret { font-weight: 400; color: var(--texte-secondaire); }
+  @media (min-width: 768px) { .lp-lien.lp-lien-discret { display: inline-flex; } }
+  /* La page où l'on est : en couleur, dans l'en-tête comme dans le pied */
+  .lp-lien-discret[aria-current="page"], .lp-pied a[aria-current="page"] { color: var(--accent); font-weight: 700; }
+
+  /* Clair ou sombre : un bouton rond de 44 px, l'icône dit ce qu'on obtient (lune : sombre, soleil : clair) */
+  .lp-bascule-theme {
+    display: inline-grid; place-items: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0;
+    border: 2px solid var(--trait-utile); border-radius: var(--rayon-rond); background: transparent; color: var(--texte); cursor: pointer;
+    transition: background-color var(--duree-reponse) var(--courbe-sortie), transform var(--duree-reponse) var(--courbe-sortie);
+  }
+  .lp-bascule-theme:active { transform: scale(0.94); }
+  .lp-bascule-theme svg { width: 20px; height: 20px; }
+  @media (hover: hover) and (pointer: fine) { .lp-bascule-theme:hover { background: var(--fond-alterne); border-color: var(--trait-utile); } }
+  @media (prefers-reduced-motion: reduce) { .lp-bascule-theme { transition: none; } }
+
+  /* Boutons : un seul composant. Marges de côté environ deux fois la marge verticale ; texte recentré sur ses capitales */
+  .lp-bouton {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--espace-8); text-align: center;
+    min-height: var(--bouton-hauteur); padding: var(--police-texte-correction) var(--bouton-marge) 0;
+    border-radius: var(--bouton-rayon); border: 2px solid transparent;
+    font: 700 var(--taille-texte)/1.2 var(--police-texte); text-decoration: none; cursor: pointer;
+    transition: background-color var(--duree-reponse) var(--courbe-sortie), transform var(--duree-reponse) var(--courbe-sortie);
+  }
+  .lp-bouton:active { transform: scale(0.97); }
+  .lp-bouton-principal { background: var(--action); color: var(--texte-sur-action); box-shadow: 0 4px 0 var(--action-ombre); }
+  .lp-bouton-principal:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--action-ombre); }
+  .lp-bouton-secondaire { background: transparent; color: var(--texte); border-color: var(--trait-utile); }
+  .lp-bouton.lp-bouton-court { min-height: var(--bouton-hauteur-court); padding-inline: var(--bouton-marge-court); font-size: var(--taille-appui); }
+  /* Lien : la marge intérieure éloigne l'anneau de focus du texte sans décaler l'alignement */
+  .lp-lien {
+    display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--espace-8); margin-inline: calc(var(--espace-8) * -1);
+    border-radius: var(--rayon-12); color: var(--texte); font-weight: 700;
+    text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px;
+  }
+  .lp-page :is(a, .lp-bouton, .lp-lien, .lp-marque, button):focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .lp-page :is(.lp-bouton, .lp-lien, button) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  @media (hover: hover) and (pointer: fine) {
+    .lp-bouton-principal:hover { background: var(--action-survol); }
+    .lp-bouton-secondaire:hover { background: var(--fond-alterne); }
+    .lp-lien:hover, .lp-pied a:hover { color: var(--accent); }
+  }
+  @media (prefers-reduced-motion: reduce) { .lp-bouton { transition: none; } }
+
+  /* Le téléphone : une seule pièce. --n est sa largeur en pixels ; l'écran est dessiné pour 300 px environ et réduit (--z).
+     Le bord tombe sur un pixel entier et les marges sur l'échelle de 4. En haut, l'écran commence sous la courbe du coin
+     (bord + marge > arrondi) : ce qui est en haut de l'écran n'est pas dans un coin. --rayon-ecran est l'arrondi, en unités
+     de l'écran réduit, d'un bloc collé aux côtés de l'écran : arrondi du téléphone - bord - marge, divisé par --z pour
+     tomber juste une fois réduit. Un bloc posé dedans prend calc(var(--rayon-ecran) - <sa marge intérieure>). */
+  .lp-tel {
+    --n: 240; --l: calc(var(--n) * 1px); --z: calc(var(--n) * 0.834 / 300);
+    --tel-rayon: calc(var(--l) * var(--telephone-arrondi));
+    --tel-bord: round(nearest, calc(var(--l) * var(--telephone-bord)), 1px);
+    --tel-cote: round(nearest, calc(var(--l) * 0.05), 4px);
+    --tel-haut: round(up, calc(var(--tel-rayon) - var(--tel-bord) + 1px), 4px);
+    --rayon-ecran: calc((var(--tel-rayon) - var(--tel-bord) - var(--tel-cote)) / var(--z));
+    position: relative; flex: none; width: var(--l); aspect-ratio: var(--rapport, var(--telephone-rapport));
+    border: var(--tel-bord) solid var(--couleur-nuit-950); border-radius: var(--tel-rayon);
+    padding: var(--tel-haut) var(--tel-cote) 0; overflow: hidden;
+    background: var(--couleur-papier-100); color: var(--couleur-encre-900); box-shadow: var(--tel-anneau), var(--ombre-grande);
+  }
+  /* L'écran montre l'app en clair, comme les captures de l'app : ses jetons reprennent les valeurs du jour */
+  .lp-tel-ecran {
+    --bg: var(--couleur-papier-100); --surface: var(--couleur-blanc); --fg: var(--couleur-encre-900); --muted: var(--couleur-encre-600);
+    --line: #eadfcf; --accent: var(--couleur-vif-500); --accent-fg: var(--couleur-vif-encre);
+    --ok: #1a6b50; --ok-bg: #e1f2ea; --wait: #8f4d07; --wait-bg: #fbeedd; --stop: #a8231b; --stop-bg: #fbe3e1;
+    display: grid; align-content: start; gap: 12px; width: calc((var(--l) - 2 * var(--tel-bord) - 2 * var(--tel-cote)) / var(--z)); zoom: var(--z);
+    font: 400 16px/1.35 var(--police-texte); text-align: left;
+  }
+  .lp-tel-ecran > * { min-width: 0; }
+  .lp-ecran-titre { margin: 0; font: 700 26px/1.1 var(--police-titre); letter-spacing: -0.01em; }
+  .lp-ecran-date { margin: -8px 0 0; color: var(--muted); font-size: 16px; font-variant-numeric: tabular-nums; }
+  .lp-tel-ecran .app-discret { display: none; } /* « Autre heure » : sans intérêt dans l'aperçu */
+  /* La vraie carte de l'app, dans le téléphone : arrondis concentriques avec l'écran, marges sur l'échelle de 4,
+     et la police des titres pour la pastille (deux familles sur la page). globals.css reste celui de l'app. */
+  .lp-tel-ecran .app-carte { padding: 12px; border-radius: var(--rayon-ecran); }
+  .lp-tel-ecran .app-carte :is(.app-prendre, .app-pastille) { border-radius: calc(var(--rayon-ecran) - 13px); } /* 12 de marge + 1 de bord */
+  .lp-tel-ecran .app-pastille { font-family: var(--police-titre); }
+  .lp-tel-ecran .app-points { gap: 4px; }
+  .lp-tel-ecran .app-pastille { padding-block: 8px; }
+  .lp-tel-ecran .app-stats { gap: 12px; }
+  /* Les téléphones qui gardent leurs proportions : l'écran va jusqu'en bas, son dernier bloc s'y pose (ou en sort) ;
+     il n'est jamais à une distance du bas différente de celle des côtés. */
+  :is(.lp-scene-tel, .lp-fixe-tel) { display: flex; flex-direction: column; }
+  :is(.lp-scene-tel, .lp-fixe-tel) .lp-tel-ecran { flex: 1 0 auto; }
+  .lp-scene-tel .lp-tel-ecran { grid-template-rows: auto auto 1fr; }
+
+
+  /* La bulle de Mémé : sa notification, posée de biais comme un mot sur la table */
+  .lp-bulle {
+    display: grid; gap: 2px; padding: var(--espace-12) var(--espace-16); border-radius: var(--bulle-rayon);
+    background: var(--couleur-blanc); color: var(--couleur-encre-900); box-shadow: 0 18px 40px -16px rgb(60 30 0 / 0.45);
+    font-size: var(--taille-appui); line-height: var(--interligne-appui); text-align: left; rotate: 3deg;
+  }
+  .lp-bulle b { font-size: var(--taille-legende); color: var(--couleur-encre-600); }
+
+  /* 1. Ouverture : la cuisine de Mémé en fond. Sur téléphone, l'image garde sa taille et se fond vers le haut
+     dans la couleur du mur : elle n'est jamais coupée net ni agrandie. */
+  .lp-haut {
+    --mur: #ffebb9; --image: url(/landing/scene-jour-mobile.webp);
+    --texte: var(--couleur-encre-900); --texte-secondaire: #4a3a2c; --focus: var(--couleur-vert-600);
+    position: relative; overflow: hidden; border-radius: 0 0 40px 40px; color: var(--texte);
+    background:
+      linear-gradient(to bottom, var(--mur) calc(100% - 330px), color-mix(in srgb, var(--mur) 0%, transparent) calc(100% - 200px)),
+      var(--mur) var(--image) 62% 100% / max(130%, 520px) auto no-repeat;
+  }
+  :root[data-scene="nuit"] .lp-haut {
+    --mur: var(--couleur-nuit-900); --image: url(/landing/scene-nuit-mobile.webp);
+    --texte: var(--couleur-nuit-100); --texte-secondaire: color-mix(in oklch, var(--couleur-nuit-100) 70%, var(--couleur-nuit-300)); --focus: var(--couleur-soleil-400);
+  }
+  .lp-haut-grille { display: grid; gap: var(--espace-32); padding-top: var(--espace-16); }
+  .lp-haut-texte { display: grid; gap: var(--espace-24); justify-items: start; }
+  .lp-haut-texte h1 { max-width: 15ch; }
+  .lp-chapo { color: var(--texte-secondaire); max-width: 30em; }
+  /* « l'heure » surlignée au feutre corail */
+  .lp-surligne { position: relative; z-index: 0; white-space: nowrap; }
+  .lp-surligne::before { content: ""; position: absolute; z-index: -1; inset: 55% -0.08em 4% -0.08em; border-radius: 8px; background: var(--couleur-corail-500); rotate: -1.5deg; }
+  /* Le lien sous le bouton : 8 px entre les boîtes, plus serré qu'entre le texte et les actions */
+  .lp-actions { display: grid; gap: var(--espace-8); justify-items: start; width: 100%; }
+  .lp-haut .lp-bouton { width: 100%; max-width: 440px; }
+  @media (max-width: 1199px) { .lp-haut .lp-bouton { font-size: var(--taille-appui); padding-inline: var(--bouton-marge-court); } }
+
+  .lp-scene { position: relative; display: grid; justify-items: center; align-content: end; min-height: 550px; margin: 0; }
+  .lp-scene-meme { position: absolute; z-index: 3; top: 0; left: max(0px, calc(50% - 200px)); width: 104px; height: auto; rotate: -8deg; filter: drop-shadow(0 10px 18px rgb(80 40 0 / 0.3)); animation: lp-coucou 3.2s ease-in-out infinite; }
+  .lp-scene .lp-bulle { position: absolute; z-index: 3; top: 22px; right: max(0px, calc(50% - 205px)); width: min(240px, calc(100% - 110px)); animation: lp-arrive-bulle 700ms var(--courbe-sortie) 400ms both; }
+  /* Seul le haut du téléphone se voit : il sort du bas du bloc, l'écran reste plein */
+  .lp-scene-tel { --n: 270; --rapport: 9 / 11.5; margin-bottom: -2px; border-bottom: 0; border-radius: calc(var(--l) * var(--telephone-arrondi)) calc(var(--l) * var(--telephone-arrondi)) 0 0; }
+
+  @media (min-width: 1024px) {
+    .lp-haut { --image: url(/landing/scene-jour.webp); background: var(--mur) var(--image) 70% 100% / cover no-repeat; }
+    :root[data-scene="nuit"] .lp-haut { --image: url(/landing/scene-nuit.webp); }
+  }
+  /* Au-delà de sa largeur réelle (1672 px), l'image n'est plus agrandie : elle garde sa taille, posée en bas, et ses bords
+     se fondent dans la couleur du mur. */
+  @media (min-width: 1673px) {
+    .lp-haut {
+      background:
+        linear-gradient(to right, var(--mur), transparent 10%, transparent 90%, var(--mur)) 70% 100% / 1672px 941px no-repeat,
+        linear-gradient(var(--mur), transparent 12%) 70% 100% / 1672px 941px no-repeat,
+        var(--mur) var(--image) 70% 100% / 1672px auto no-repeat;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lp-haut-grille { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--espace-48); align-items: end; min-height: min(calc(100svh - 72px), 820px); padding-top: 0; }
+    .lp-haut-texte { align-self: center; padding-bottom: var(--espace-32); }
+    .lp-haut .lp-bouton { width: auto; white-space: nowrap; }
+    .lp-haut .lp-lien { white-space: nowrap; }
+    .lp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-16) var(--espace-24); }
+    .lp-scene { min-height: 660px; }
+    .lp-haut .lp-chapo { max-width: 27em; }
+    .lp-scene-tel { --n: 320; --rapport: 9 / 13.5; }
+    .lp-scene-meme { width: 150px; top: 10px; left: calc(50% - 260px); }
+    .lp-scene .lp-bulle { top: 30px; right: calc(50% - 280px); width: 300px; }
+  }
+
+  /* Le ruban qui défile, de biais, sous l'ouverture */
+  .lp-ruban {
+    display: flex; overflow: hidden; margin: var(--espace-32) -12px var(--espace-8); padding-block: var(--espace-12); rotate: -2deg;
+    background: var(--couleur-corail-500); color: var(--couleur-encre-900); font: 600 22px/1.2 var(--police-titre);
+  }
+  .lp-ruban-piste { display: flex; flex: none; gap: var(--espace-32); margin: 0; padding: 0 var(--espace-32) 0 0; list-style: none; white-space: nowrap; animation: lp-defile 28s linear infinite; }
+  .lp-ruban-piste > * { display: inline-flex; align-items: center; gap: var(--espace-32); }
+  .lp-ruban-piste > *::after { content: "✦"; color: var(--couleur-soleil-400); }
+
+  /* 2. Les étapes : le téléphone reste fixe, les étapes défilent dessous, chacune sur sa carte */
+  .lp-section { display: grid; gap: var(--espace-48); padding-block: var(--espace-96); }
+  .lp-etapes { gap: var(--espace-24); }
+  .lp-raconte { display: grid; }
+  .lp-fixe { position: sticky; z-index: 2; top: 8px; display: grid; justify-items: center; align-items: end; height: 300px; pointer-events: none; }
+  /* Sous le téléphone, la page se fond : le texte qui remonte passe dessous */
+  .lp-fixe::before { content: ""; position: absolute; z-index: -1; inset: -8px -20px 0; background: linear-gradient(var(--fond) 85%, transparent); }
+  .lp-fixe-tel { --n: 220; --rapport: 9 / 11.6; }
+  .lp-fixe-tel { padding-bottom: var(--tel-cote); }
+  .lp-fixe-tel .lp-tel-ecran { display: grid; grid-template-rows: minmax(0, 1fr); }
+  .lp-fixe-ecran { display: grid; grid-area: 1 / 1; opacity: 0; translate: 0 14px; transition: opacity 350ms var(--courbe-sortie), translate 500ms var(--courbe-sortie); }
+  .lp-fixe-ecran[data-actif="true"] { opacity: 1; translate: 0 0; }
+  .lp-pastille {
+    position: absolute; z-index: 3; top: 0; right: max(0px, calc(50% - 150px)); display: grid; place-items: center; width: 64px; height: 64px;
+    border-radius: 50%; background: var(--couleur-corail-500); color: var(--couleur-blanc); font: 600 36px/1 var(--police-titre);
+    rotate: -10deg; box-shadow: 0 8px 18px -8px rgb(120 30 0 / 0.6); transition: background-color 300ms var(--courbe-sortie);
+  }
+  .lp-pastille[data-etape="2"] { background: var(--couleur-vif-ombre); }
+  .lp-pastille[data-etape="3"] { background: var(--couleur-violet-500); }
+  .lp-etapes-liste { display: grid; gap: round(nearest, 24svh, 4px); margin: 0; padding: var(--espace-24) 0 round(nearest, 24svh, 4px); list-style: none; }
+  .lp-etape { display: grid; gap: var(--espace-8); padding: var(--espace-24); border-radius: var(--rayon-28); background: var(--etape-1); color: var(--etape-texte); }
+  .lp-etape:nth-child(2) { background: var(--etape-2); }
+  .lp-etape:nth-child(3) { background: var(--etape-3); }
+  /* Le titre plus près de son texte que du numéro : 16 px dessus, 8 dessous (la remise à zéro des titres pèse plus lourd) */
+  .lp-page .lp-etape h3 { margin-block: var(--espace-8) 0; }
+  .lp-etape > p { color: var(--etape-secondaire); }
+  .lp-etape-numero { font: 600 17px/1 var(--police-titre); letter-spacing: 0.06em; text-transform: uppercase; color: var(--etape-numero); }
+
+  /* Écrans des étapes : mêmes unités que l'écran de 300 px, réduits avec lui */
+  .lp-ecran-accueil { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding-top: 8px; }
+  .lp-ecran-accueil i { aspect-ratio: 1; border-radius: var(--rayon-ecran); background: var(--couleur-papier-300); }
+  .lp-ecran-app img { display: block; width: 100%; height: auto; border-radius: var(--rayon-ecran); box-shadow: 0 0 0 4px var(--couleur-corail-500); animation: lp-tape 1.6s ease-in-out infinite; }
+  .lp-ecran-ordonnance { display: grid; gap: 12px; }
+  /* Penchée de 3°, la feuille déborde d'environ 3 px à gauche : la marge la remet sur l'axe des lignes lues */
+  .lp-ordonnance { justify-self: start; margin: 0 3px; padding: 16px; border-radius: calc(var(--rayon-ecran) - 3px); background: var(--couleur-blanc); box-shadow: 0 8px 20px -12px rgb(0 0 0 / 0.3); rotate: -3deg; color: #2b3b8f; font: 400 18px/1.5 var(--police-texte); }
+  /* Collé aux bords de l'écran, le bouton suit l'arrondi de l'écran ; dans une mini-carte, il retire sa marge. */
+  .lp-ecran-ordonnance > .lp-mini-prendre { border-radius: var(--rayon-ecran); }
+  .lp-lu { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .lp-lu li { padding: 8px 12px; border-radius: 12px; background: var(--couleur-menthe-100); font-weight: 700; font-size: 18px; }
+  .lp-lu li::before { content: "✓ "; color: var(--couleur-vif-ombre); }
+  .lp-ecran-note { display: grid; grid-template-rows: auto auto 1fr; gap: 12px; }
+  .lp-ecran-note .lp-calendrier { align-self: end; } /* posé en bas de l'écran, comme une carte en bas d'une app */
+  .lp-semaine { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .lp-calendrier { display: grid; gap: 4px; padding: 12px; border-radius: var(--rayon-ecran); background: var(--couleur-lilas-100); font-size: 16px; font-variant-numeric: tabular-nums; }
+  .lp-calendrier b { font: 600 19px var(--police-titre); }
+  .lp-calendrier small { color: color-mix(in srgb, var(--couleur-violet-500) 70%, var(--couleur-encre-900)); /* 5:1 sur le lilas */ font-weight: 700; font-size: 15px; }
+  .lp-semaine i { aspect-ratio: 1; border-radius: 50%; background: var(--couleur-papier-300); }
+  .lp-semaine [data-jour="note"] { background: var(--couleur-vif-500); box-shadow: inset 0 0 0 3px var(--couleur-vif-ombre); }
+  .lp-semaine [data-jour="aujourdhui"] { background: var(--couleur-soleil-400); box-shadow: inset 0 0 0 3px var(--couleur-encre-900); }
+
+  /* La carte miniature de l'app (étapes, confiance) */
+  .lp-mini-carte { display: grid; gap: 12px; padding: 12px; font-size: 20px; border-radius: var(--rayon-ecran); /* collée aux côtés de l'écran ; le bouton dedans : - 12 */ background: var(--couleur-blanc); box-shadow: 0 1px 0 rgb(0 0 0 / 0.06), 0 8px 20px -12px rgb(0 0 0 / 0.25); }
+  .lp-mini-carte small { color: var(--couleur-encre-600); font-size: 16px; }
+  .lp-mini-chiffres { display: flex; gap: 8px; }
+  .lp-chiffre { display: grid; flex: 1; padding: 8px 12px; border-radius: 8px; font: 600 28px/1.15 var(--police-titre); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lp-chiffre small { font: 400 15px var(--police-texte); }
+  .lp-chiffre-miel { background: var(--couleur-soleil-100); }
+  .lp-chiffre-vert { background: var(--couleur-menthe-100); }
+  .lp-mini-prendre { border-radius: max(4px, calc(var(--rayon-ecran) - 12px)); padding: 12px; background: var(--couleur-vif-500); color: var(--couleur-vif-encre); box-shadow: 0 3px 0 var(--couleur-vif-ombre); text-align: center; font-weight: 700; }
+
+  @media (min-width: 1024px) {
+    .lp-raconte { grid-template-columns: 1fr 1fr; gap: var(--espace-64); }
+    .lp-fixe { order: 2; top: calc(50svh - 240px); height: 480px; align-items: center; }
+    .lp-fixe::before { display: none; }
+    .lp-fixe-tel { --n: 320; }
+    .lp-pastille { top: 10px; right: calc(50% - 200px); width: 84px; height: 84px; font-size: 46px; }
+    .lp-etapes-liste { gap: round(nearest, 30svh, 4px); padding-block: round(nearest, 12svh, 4px) round(nearest, 30svh, 4px); }
+    .lp-etape { padding: var(--espace-32); max-width: 32em; opacity: 0.45; transition: opacity 400ms var(--courbe-sortie); }
+    .lp-etape[data-lue="true"] { opacity: 1; }
+  }
+
+  /* 3. La section vert franc : deux freins levés */
+  .lp-confiance { margin-inline: 12px; padding-block: var(--espace-64); border-radius: 40px; }
+  .lp-confiance-cadre { display: grid; gap: var(--espace-48); }
+  .lp-atouts { display: grid; gap: var(--espace-32); }
+  .lp-atout { display: grid; gap: var(--espace-16); align-content: start; }
+  .lp-atout h3 { color: var(--couleur-soleil-400); }
+  .lp-atout > p { color: var(--texte); } /* le secondaire de la zone verte ne fait que 4,4:1 */
+  .lp-visuel { display: grid; place-items: center; align-content: center; gap: var(--espace-24); margin-bottom: var(--espace-8); padding: var(--espace-32) var(--espace-16); border-radius: var(--rayon-28); background: var(--fond-alterne); } /* 32 en haut et en bas : plus que son arrondi, les téléphones ne sont pas dans ses coins */
+  /* Les téléphones de cette section ont la hauteur de leur écran : jamais de vide */
+  :is(.lp-panneau-tel, .lp-duo-tel) { --rapport: auto; padding-bottom: var(--tel-cote); } /* en bas la marge des côtés : la carte reste concentrique */
+  .lp-panneau-tel { --n: 220; }
+  /* « Reste ici » : une étiquette soleil collée de biais sur le coin du téléphone */
+  .lp-reste { position: relative; }
+  .lp-etiquette-reste {
+    position: absolute; top: -14px; right: -22px; display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 999px; rotate: 6deg; background: var(--couleur-soleil-400); color: var(--couleur-encre-900);
+    font: 600 16px/1 var(--police-titre); box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.45);
+  }
+  .lp-etiquette-reste svg { width: 16px; height: 16px; }
+  .lp-duo { display: flex; align-items: center; justify-content: center; gap: var(--espace-12); }
+  .lp-duo figure { display: grid; gap: var(--espace-12); justify-items: center; margin: 0; }
+  /* L'étiquette au-dessus de chaque téléphone : courte, sur une ligne, pour que les deux restent alignés */
+  .lp-duo figcaption {
+    order: -1; padding: 4px 12px; border-radius: 999px; white-space: nowrap;
+    background: rgb(255 255 255 / 0.14); color: var(--texte); font: 600 15px/1.2 var(--police-titre); letter-spacing: 0.02em;
+  }
+  .lp-duo-tel { --n: 150; }
+  @media (max-width: 499px) { .lp-duo-tel { --n: 124; } }
+  .lp-lien-sync { flex: none; width: 32px; margin-top: 40px; color: var(--couleur-soleil-400); }
+  .lp-lien-sync-trait { stroke-dasharray: 4 5; }
+  .lp-duo.lp-joue .lp-arrivee { animation: lp-arrive var(--duree-entree) var(--courbe-sortie) 500ms both; }
+  .lp-duo.lp-joue .lp-lien-sync-trait { animation: lp-file 900ms linear 2 both; }
+  @media (min-width: 1024px) {
+    .lp-confiance { margin-inline: auto; width: calc(100% - 32px); max-width: 1300px; padding-block: var(--espace-96); }
+    /* Les deux colonnes partagent leurs rangées : les visuels ont la même hauteur, celle du plus haut téléphone, sans
+       hauteur imposée ; les téléphones grandissent pour remplir leur cadre (plus de la moitié, jamais un cadre vide). */
+    .lp-atouts { grid-template-columns: 1fr 1fr; }
+    .lp-atout { grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--espace-16); }
+    .lp-panneau-tel { --n: 280; }
+    .lp-duo-tel { --n: 170; }
+  }
+  @media (min-width: 1280px) {
+    .lp-panneau-tel { --n: 300; }
+    .lp-duo-tel { --n: 210; }
+  }
+
+  /* 4. La fin : l'appel sur fond soleil, l'avertissement, puis Mémé qui nous parle */
+  .lp-fin { gap: var(--espace-32); }
+  .lp-relance { display: grid; gap: var(--espace-24); justify-items: start; padding: var(--espace-32) var(--espace-24); border-radius: var(--rayon-28); background: var(--relance-fond); color: var(--relance-titre); --focus: var(--relance-titre); }
+  .lp-relance-texte { display: grid; gap: var(--espace-12); }
+  .lp-relance-texte > p { color: var(--relance-texte); }
+  .lp-relance-meme { width: 120px; height: auto; animation: lp-coucou 3.2s ease-in-out infinite; }
+  .lp-relance .lp-bouton { width: 100%; font-size: var(--taille-appui); padding-inline: var(--bouton-marge-court); }
+  @media (min-width: 1024px) {
+    .lp-relance { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--espace-48); padding: var(--espace-48) 56px; }
+    .lp-relance-meme { width: 160px; }
+    .lp-relance .lp-bouton { width: auto; font-size: var(--taille-texte); padding-inline: var(--bouton-marge); }
+  }
+  .lp-alerte { display: flex; align-items: flex-start; gap: var(--espace-12); max-width: calc(var(--texte-largeur) + 34px); margin-inline: auto; color: var(--texte-secondaire); font-size: var(--taille-appui); line-height: var(--interligne-appui); }
+  .lp-alerte svg { flex: none; width: 22px; height: 22px; margin-top: 1px; color: var(--alerte); }
+  .lp-alerte strong { color: var(--alerte); }
+
+  .lp-mot { display: grid; justify-items: center; gap: var(--espace-16); margin-block: 0; padding-block: var(--espace-32) var(--espace-96); }
+  .lp-mot-meme { width: 112px; height: auto; animation: lp-coucou 3.2s ease-in-out infinite; }
+  .lp-mot-bulle {
+    position: relative; margin: 0; max-width: 34rem; padding: var(--espace-24) var(--espace-32); order: -1;
+    border-radius: var(--rayon-28); background: var(--couleur-corail-500); color: var(--couleur-encre-900); box-shadow: var(--ombre-proche); /* 5,6:1, comme le ruban */
+    font: 600 var(--taille-sous-titre)/1.3 var(--police-titre); text-align: center;
+  }
+  /* La pointe de la bulle descend vers Mémé */
+  .lp-mot-bulle::after {
+    content: ""; position: absolute; left: 50%; bottom: -14px; width: 28px; height: 28px; translate: -50% 0; rotate: 45deg;
+    border-radius: 0 0 6px 0; background: var(--couleur-corail-500);
+  }
+  .lp-mot-bulle p { position: relative; z-index: 1; margin: 0; }
+
+  /* Pages de lecture */
+  .lp-document { display: grid; width: 100%; max-width: 720px; margin-inline: auto; gap: var(--espace-16); padding-block: var(--espace-32) var(--espace-64); }
+  .lp-document h1 { font-size: var(--taille-titre); line-height: 1.08; }
+  .lp-document h2 { font-size: var(--taille-sous-titre); }
+  /* Un intertitre est plus près du texte qu'il annonce que de celui d'avant : 40 px au-dessus, 16 px (l'écart de la page) en dessous.
+     Le sélecteur passe devant la remise à zéro des titres de .lp-page. */
+  .lp-page .lp-document > h2 { margin-top: var(--espace-24); }
+  /* Textes légaux repris de l'app (confidentialité, limites) : même règle, 24 px au-dessus de l'intertitre, 12 px en dessous. */
+  .lp-document .app-texte-legal { gap: var(--espace-12); }
+  .lp-page .lp-document .app-texte-legal > .app-rubrique { margin-top: var(--espace-12); }
+  /* Un lien dans une mention légale (contact, serveur) garde 24 px de haut à toucher. */
+  .lp-document dd a { padding-block: 2px; }
+  /* Le choix d'être compté (confidentialité) prend le bouton secondaire court de la charte publique. */
+  .lp-document .ui-bouton-choix {
+    min-height: var(--bouton-hauteur-court); padding: var(--police-texte-correction) var(--bouton-marge-court) 0;
+    border-radius: var(--bouton-rayon); border: 2px solid var(--trait-utile); background: transparent; color: var(--texte);
+    font: 700 var(--taille-appui)/1.2 var(--police-texte);
+  }
+  @media (hover: hover) and (pointer: fine) { .lp-document .ui-bouton-choix:hover { background: var(--fond-alterne); border-color: var(--trait-utile); } }
+  .lp-document .lp-chapo { font-size: var(--taille-texte); }
+  /* Un lien dans une phrase garde 24 px de haut à toucher, sans changer l'interligne. */
+  .lp-document :is(p, li) a:not(.lp-bouton) { padding-block: 2px; }
+  /* L'action de fin de page est à part du dernier paragraphe : un vrai bloc de fin, pas une ligne de plus. */
+  .lp-document .lp-fin { margin-top: 48px; }
+  .lp-actions-fin { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+  .lp-actions-fin a.lp-bouton { padding-block: revert-layer; }
+  .lp-document p a:not([class]) { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+  /* Les éléments repliables servent aussi dans l'app (pages d'aide des Réglages) : seulement des jetons communs aux deux. */
+  .lp-questions { @apply grid gap-2; }
+  .lp-question { @apply rounded-2xl border border-trait bg-surface px-4 py-1; }
+  .lp-question summary { @apply flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-bold; }
+  .lp-question summary::-webkit-details-marker { display: none; }
+  /* Le chevron dit que la question s'ouvre ; il se retourne quand elle est ouverte. */
+  .lp-question-chevron { flex: none; width: 22px; height: 22px; color: var(--accent); transition: transform 200ms ease; }
+  .lp-question[open] .lp-question-chevron { transform: rotate(180deg); }
+  @media (prefers-reduced-motion: reduce) { .lp-question-chevron { transition: none; } }
+  /* La fiche d'un médicament se lit aussi sous le médicament choisi, dans l'app (.app-detail-fiche) : mêmes paragraphes, mêmes liens. */
+  :is(.lp-question, .app-detail-fiche) p { @apply mb-3 text-discret; }
+
+  /* FAQ cherchable et crédits (page À propos) */
+  /* La FAQ : sa recherche reste en haut de l'écran pendant qu'on lit. */
+  .lp-faq { @apply grid grid-cols-[minmax(0,1fr)] gap-8; }
+  .lp-faq-recherche { @apply grid grid-cols-[minmax(0,1fr)] gap-3; }
+  .lp-faq-libelle { @apply text-[1.05rem]; }
+  .lp-faq-champ { @apply sticky top-0 z-10 -mx-4 bg-fond px-4 py-2; }
+  .lp-faq-champ input { @apply min-h-14 w-full min-w-0 rounded-2xl border-2 bg-surface py-3 pr-14 pl-12 text-[1.1rem]; }
+  .lp-faq-champ input::-webkit-search-cancel-button { -webkit-appearance: none; }
+  /* Sans texte tapé, pas de bouton Effacer : l'exemple prend toute la largeur. */
+  .lp-faq-champ input:placeholder-shown { padding-right: 1rem; }
+  /* L’exemple du champ se lit comme un texte discret, pas au gris pâle du navigateur. */
+  .lp-faq-champ input::placeholder { @apply text-discret opacity-100; }
+  .lp-faq-loupe { @apply pointer-events-none absolute top-1/2 left-8 size-5 -translate-y-1/2 text-discret; }
+  .lp-faq-effacer { @apply absolute top-1/2 right-5.5 size-11 min-h-11 -translate-y-1/2 rounded-xl border-0 bg-transparent p-0 text-discret; }
+  /* Sur téléphone, les rubriques tiennent sur une ligne qui défile ; sur ordinateur, elles passent à la ligne. */
+  .lp-faq-rubriques { @apply -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0; scrollbar-width: none; }
+  /* Sur téléphone, la rangée défile : un fondu à droite montre qu'il y a d'autres rubriques. */
+  @media (max-width: 767px) { .lp-faq-rubriques { mask-image: linear-gradient(to right, var(--fg) 80%, transparent); } }
+  .lp-faq-rubriques button { @apply min-h-11 flex-none rounded-full px-3.5 py-1.5 text-[0.95rem] whitespace-nowrap; }
+  .lp-faq-rubriques button[aria-pressed="true"] { @apply border-accent bg-accent font-bold text-sur-accent; }
+  .lp-faq-compte { @apply text-base text-discret; }
+  .lp-faq-rubrique { @apply grid gap-3; }
+  .lp-faq-rubrique h2 { @apply mb-0; }
+  .lp-faq-trouve { @apply rounded-[3px] bg-attente-fond px-0.5 text-texte; }
+  .lp-faq-extrait { @apply mt-1 block text-[0.95rem] font-normal text-discret; }
+  .lp-question summary > span { @apply py-2 leading-[1.3] text-balance; }
+  :is(.lp-question, .app-detail-fiche) a { @apply text-accent underline underline-offset-4; }
+  .lp-question a.lp-faq-ancre { @apply mb-2 inline-flex min-h-11 items-center gap-1.5 text-[0.9rem] text-discret no-underline; }
+  .lp-faq-vide { @apply grid gap-3 rounded-2xl border border-trait bg-surface px-5 py-4; }
+  .lp-faq-vide a { @apply font-bold text-accent underline underline-offset-4; }
+  /* Base des médicaments : chaque fiche se compare à la fiche officielle. */
+  .lp-fiche { @apply mt-2 mb-3 grid items-baseline gap-x-4 gap-y-1 md:grid-cols-[10rem_1fr]; }
+  .lp-fiche dt { @apply font-bold text-texte; }
+  .lp-fiche dd { @apply mb-3 text-discret md:mb-0; overflow-wrap: anywhere; }
+  .lp-fiche-note { @apply mt-1 block text-discret; }
+  .lp-fiche-erreur { @apply mb-3 grid gap-1 border-t border-trait pt-3; }
+  .lp-fiche-erreur p { @apply mb-0 text-texte; }
+  .lp-fiche-erreur ul { @apply m-0 grid list-disc gap-4 pl-5 text-discret; max-width: var(--texte-largeur); }
+  :is(.lp-question, .app-detail-fiche) a:focus-visible { outline-offset: 4px; border-radius: 4px; }
+  /* La source se détache des résultats : plus loin d'eux que les pièces de la recherche entre elles. */
+  .lp-faq + .lp-faq-rubrique { margin-top: var(--espace-48); }
+  @media (hover: hover) and (pointer: fine) { .lp-question a.lp-faq-ancre:hover { @apply text-accent underline; } }
+
+  /* Le cadre se trace par un contour intérieur, pas une bordure : les lignes restent sur l'axe du titre au-dessus. */
+  .lp-credits { @apply m-0 grid list-none gap-0 overflow-hidden rounded-2xl bg-surface p-0; outline: 1px solid var(--color-trait); outline-offset: -1px; }
+  .lp-credits li { @apply grid gap-0.5 border-t border-trait px-4 py-3 text-[0.95rem] text-discret; }
+  .lp-credits li:first-child { @apply border-t-0; }
+  .lp-credits a { @apply inline-flex min-h-11 min-w-11 w-fit items-center font-bold break-all text-texte underline-offset-4; }
+  .lp-credits-meta { @apply text-[0.9rem]; }
+  .lp-credits-liste { @apply m-0 grid list-disc gap-2 pl-5 text-discret; }
+  .lp-credits-liste p { @apply m-0; }
+  .lp-credits-liste a { @apply text-accent underline underline-offset-4; }
+  @media (hover: hover) and (pointer: fine) { .lp-credits a:hover { @apply text-accent underline; } }
+
+  /* Pied */
+  .lp-pied { margin-top: auto; display: grid; gap: var(--espace-8); padding-block: var(--espace-24) 40px; border-top: 1px solid var(--trait); font-size: var(--taille-appui); color: var(--texte-secondaire); }
+  .lp-pied ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; column-gap: var(--espace-24); }
+  .lp-pied a { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte); text-underline-offset: 4px; }
+}
+
+@keyframes lp-arrive { from { opacity: 0; translate: 0 8px; } }
+@keyframes lp-file { from { stroke-dashoffset: 18; } }
+@keyframes lp-arrive-bulle { from { opacity: 0; translate: 0 -16px; scale: 0.96; } }
+@keyframes lp-coucou { 50% { rotate: -2deg; translate: 0 -6px; } }
+@keyframes lp-tape { 50% { scale: 1.08; } }
+@keyframes lp-defile { to { translate: -100% 0; } }
+
+/* Avec « réduire les animations » : tout est déjà à sa place, rien ne bouge */
+@media (prefers-reduced-motion: reduce) {
+  .lp-page :is(.lp-arrivee, .lp-lien-sync-trait, .lp-scene-meme, .lp-scene .lp-bulle, .lp-relance-meme, .lp-mot-meme, .lp-ecran-app img, .lp-ruban-piste) { animation: none !important; }
+  .lp-page :is(.lp-fixe-ecran, .lp-etape, .lp-pastille) { transition: none; }
+}
+
+/* Dans l'app installée, la page d'accueil ne s'affiche jamais, même un instant. */
+@media (display-mode: standalone) {
+  .lp-page-accueil, .lp-bouton-installer { display: none; }
+}
